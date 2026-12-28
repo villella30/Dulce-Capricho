@@ -5,6 +5,7 @@ import { CatalogGrid } from "@/components/catalogo/CatalogGrid";
 import type { CatalogProduct } from "@/components/catalogo/ProductCard";
 import { Personalizadas } from "@/components/home/Personalizadas";
 import { Contacto } from "@/components/home/Contacto";
+import { Nosotros } from "@/components/home/Nosotros";
 
 export default async function Home() {
   const content = getDefaultContent();
@@ -44,6 +45,10 @@ export default async function Home() {
         </div>
       </section>
       <Personalizadas whatsapp={content["contact.whatsapp"]} />
+      <Nosotros
+        title={content["nosotros.title"]}
+        body={content["nosotros.body"]}
+      />
       <Contacto
         whatsapp={content["contact.whatsapp"]}
         instagram={content["contact.instagram"]}

@@ -170,7 +170,7 @@
 - **Depende de:** 3.4, 5.3
 - **Criterio:** CTA abre wa.me con el texto correcto; número tomado de `site_content`/`lib/content.ts`.
 
-### [ ] 5.5 Nosotros
+### [x] 5.5 Nosotros
 - **Objetivo:** presentación del emprendimiento leyendo `site_content` con fallback en `lib/content.ts` (textos del usuario pendientes → placeholder marcado).
 - **Archivos:** `src/app/nosotros/page.tsx`.
 - **Depende de:** 4.6, 5.4
