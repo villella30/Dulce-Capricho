@@ -10,6 +10,17 @@ test.describe("Home — smoke", () => {
     page.on("console", (msg) => {
       if (msg.type() === "error") erroresConsola.push(msg.text());
     });
+
+    test.describe("Catálogo", () => {
+      test("filtra productos sin recargar y sincroniza la ruta", async ({ page }) => {
+        await page.goto("/catalogo");
+        await expect(page.getByRole("heading", { name: "Catálogo", level: 1 })).toBeVisible();
+        await expect(page.getByRole("article").first()).toBeVisible();
+        await page.getByRole("button", { name: "Tortas frutales" }).click();
+        await expect(page).toHaveURL(/categoria=tortas-frutales/);
+        await expect(page.getByRole("article")).toHaveCount(3);
+      });
+    });
     page.on("pageerror", (err) => {
       erroresPagina.push(err.message);
     });
