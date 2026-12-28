@@ -4,6 +4,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { CatalogGrid } from "@/components/catalogo/CatalogGrid";
 import type { CatalogProduct } from "@/components/catalogo/ProductCard";
 import { Personalizadas } from "@/components/home/Personalizadas";
+import { Contacto } from "@/components/home/Contacto";
 
 export default async function Home() {
   const content = getDefaultContent();
@@ -43,6 +44,12 @@ export default async function Home() {
         </div>
       </section>
       <Personalizadas whatsapp={content["contact.whatsapp"]} />
+      <Contacto
+        whatsapp={content["contact.whatsapp"]}
+        instagram={content["contact.instagram"]}
+        zonaEnvio={content["contact.zona_envio"]}
+        texto={content["contacto.texto"]}
+      />
     </>
   );
 }

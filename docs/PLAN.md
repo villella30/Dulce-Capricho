@@ -176,7 +176,7 @@
 - **Depende de:** 4.6, 5.4
 - **Criterio:** sin datos duros en componentes; cambiar un valor en `site_content` cambia la página tras revalidar.
 
-### [ ] 5.6 Contacto
+### [x] 5.6 Contacto
 - **Objetivo:** WhatsApp + Instagram + zona de envío (`contact.zona_envio`, hoy `Lomas de Zamora` confirmada), todo leído de `site_content`. Sin dirección ni horarios inventados.
 - **Archivos:** `src/app/contacto/page.tsx`.
 - **Depende de:** 5.5
