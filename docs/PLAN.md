@@ -84,61 +84,61 @@
 
 ## Fase 4 — Datos
 
-### [ ] 4.1a Esquema SQL base (`0001_init.sql`)
+### [x] 4.1a Esquema SQL base (`0001_init.sql`)
 - **Objetivo:** `supabase/config.toml` + migración con los 4 enums (`role`, `product_availability`, `order_status`, `fulfillment_method`), 7 tablas (`profiles`, `categories`, `products`, `orders`, `order_items`, `rate_limits`, `site_content`) con todos los `CHECK`/`UNIQUE`/FK de `MODELO_DATOS.md` §2, índices (incluido el parcial `WHERE is_active`), trigger `moddatetime`. `quotes` **no** se incluye.
 - **Archivos:** `supabase/config.toml`, `supabase/migrations/0001_init.sql`.
 - **Depende de:** 3.1
 - **Criterio:** `supabase db reset` local aplica limpio; verificación por SQL de tablas, índices y trigger.
 
-### [ ] 4.1b Tipos TypeScript generados
+### [x] 4.1b Tipos TypeScript generados
 - **Objetivo:** generar `src/types/database.ts` con `supabase gen types typescript` desde la migración aplicada; documentar cómo regenerarlos.
 - **Archivos:** `src/types/database.ts`, script npm `db:types` en `package.json`.
 - **Depende de:** 4.1a
 - **Criterio:** `tsc --noEmit` pasa y los tipos incluyen `orders.idempotency_key`, `orders.admin_notes`, `rate_limits` y los enums.
 
-### [ ] 4.2 Políticas RLS (`0002_rls.sql`)
+### [x] 4.2 Políticas RLS (`0002_rls.sql`)
 - **Objetivo:** RLS por tabla según `MODELO_DATOS.md` §6: público `SELECT` de categorías/productos activos y `site_content`; admin `ALL`; `orders`/`order_items` sin `INSERT` directo (solo RPC) y `SELECT`/`UPDATE` solo admin; `profiles` propio/admin; `rate_limits` solo RPC.
 - **Archivos:** `supabase/migrations/0002_rls.sql`.
 - **Depende de:** 4.1a
 - **Criterio:** `supabase db reset` aplica limpio; `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` verificado en todas las tablas.
 
-### [ ] 4.3 Storage: buckets y políticas (`0003_storage.sql`)
+### [x] 4.3 Storage: buckets y políticas (`0003_storage.sql`)
 - **Objetivo:** buckets `product-images` y `hero-images` (lectura pública, escritura/borrado solo admin autenticado) + límites **a nivel bucket** coherentes con `CONTRATO_ACCIONES.md`: `file_size_limit = 2621440` (2,5 MB) y `allowed_mime_types = ['image/jpeg','image/png','image/webp']` en ambos buckets (backstop real ante la validación declarativa de la URL firmada).
 - **Archivos:** `supabase/migrations/0003_storage.sql`.
 - **Depende de:** 4.1a
 - **Criterio:** `supabase db reset` aplica; lectura pública de un objeto de prueba OK; escritura anónima denegada; subida de >2,5 MB o de tipo no permitido rechazada por el bucket.
 
-### [ ] 4.4 RPCs de pedidos (`0004_functions.sql`)
+### [x] 4.4 RPCs de pedidos (`0004_functions.sql`)
 - **Objetivo:** `register_order_attempt(p_ip_hash)` (contador atómico por ventana de 1 hora, límite 5) y `create_order(p_payload)` (`SECURITY DEFINER`: valida productos activos/disponibles, snapshot de nombre/precio, total, `reference` único, idempotencia por `idempotency_key`, persiste `ip_hash`, INSERT atómico de `orders` + `order_items`) con `REVOKE EXECUTE` de `PUBLIC`/`anon`/`authenticated` y `GRANT` solo a `service_role` (no invocables vía PostgREST con la anon key).
 - **Archivos:** `supabase/migrations/0004_functions.sql`.
 - **Depende de:** 4.1a
 - **Criterio:** `supabase db reset` aplica; invocación manual por SQL de prueba crea pedido + ítems y devuelve el pedido existente ante misma `idempotency_key`; `search_path` fijado; invocación con la anon key rechazada (`permission denied`) e invocada con service role OK.
 
-### [ ] 4.5 Seed local de datos placeholder
+### [x] 4.5 Seed local de datos placeholder
 - **Objetivo:** categorías + productos de prueba usando las 7 fotos de `public/products/` (marcados como placeholder), `site_content` con defaults (WhatsApp e Instagram confirmados; resto `PENDIENTE`), producto con precio `NULL` ("consultar"). **Solo local**, nunca en `migrations/`.
 - **Archivos:** `supabase/seed.sql`.
 - **Depende de:** 4.1a
 - **Criterio:** tras `supabase db reset`, `SELECT` devuelve filas y el producto "consultar" está presente; `supabase/seed.sql` no se aplica en producción (documentado en 9.1).
 
-### [ ] 4.6 Clientes Supabase, env y helper de autorización
+### [x] 4.6 Clientes Supabase, env y helper de autorización
 - **Objetivo:** `public.ts` (anon sin cookies, SSG/ISR), `server.ts` (cookies/sesión; escrituras admin), `admin.ts` (service role; solo `scripts/create-admin.ts` e invocación de RPC de pedidos), `client.ts` (navegador anon si hace falta), `middleware.ts` (refresh de sesión) + `src/lib/auth.ts` con `requireAdmin()`; matcher de middleware limitado a `/admin/:path*`; `.env.example` con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT`, `SENTRY_DSN` (opcional). Sin `WHATSAPP_NUMERO`.
 - **Archivos:** `src/lib/supabase/{public,server,admin,client,middleware}.ts`, `middleware.ts`, `src/lib/auth.ts`, `.env.example`.
 - **Depende de:** 3.1, 4.1a
 - **Criterio:** script de verificación lee productos con `public.ts` y con service role; service role jamás en `NEXT_PUBLIC_*` y con uso acotado (create-admin + RPC de pedidos); `requireAdmin()` devuelve `UNAUTHORIZED`/`FORBIDDEN` según corresponda; `next/image` acepta el dominio del bucket (remotePatterns de 3.1).
 
-### [ ] 4.7a Reset de Supabase local para tests
+### [x] 4.7a Reset de Supabase local para tests
 - **Objetivo:** script npm `db:test:reset` que levanta el stack si hace falta (`supabase start`) y aplica `db reset` + `seed.sql`; la suite de integración corre contra un stack ya levantado (el ciclo de vida Docker queda fuera de Vitest).
 - **Archivos:** scripts en `package.json`.
 - **Depende de:** 4.2, 4.5
 - **Criterio:** `npm run db:test:reset` deja la BD local limpia y sembrada de forma reproducible.
 
-### [ ] 4.7b Helpers y fixtures de integración
+### [x] 4.7b Helpers y fixtures de integración
 - **Objetivo:** helpers para clientes anon/authenticated/service y fixtures de pedidos/productos; base para los tests de 4.8 y para Playwright local.
 - **Archivos:** `tests/integration/helpers/*`.
 - **Depende de:** 3.3, 4.6, 4.7a
 - **Criterio:** un test smoke de integración pasa de forma reproducible tras `db:test:reset`.
 
-### [ ] 4.8 Tests de RLS y RPC
+### [x] 4.8 Tests de RLS y RPC
 - **Objetivo:** cubrir con Vitest: anon `SELECT` OK / `INSERT` denegado en `orders`, anon sin `EXECUTE` sobre las RPC de pedidos, admin `ALL` con cliente authenticated, `create_order` (snapshot, total, producto no disponible/inactivo, idempotencia) y `register_order_attempt` (límite y concurrencia → 6.º intento rechazado).
 - **Archivos:** `tests/integration/rls.test.ts`, `tests/integration/orders-rpc.test.ts`.
 - **Depende de:** 4.4, 4.7a, 4.7b

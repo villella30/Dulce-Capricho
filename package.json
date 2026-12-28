@@ -10,9 +10,14 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:types": "npx supabase gen types typescript --local > src/types/database.ts",
+    "db:test:reset": "npx supabase start && npx supabase db reset",
+    "db:create-admin": "npx tsx scripts/create-admin.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "lucide-react": "1.96.0",
@@ -32,6 +37,7 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "5.9.3",
     "vite": "8.4.6",
     "vitest": "5.1.2"
