@@ -71,3 +71,7 @@ Los roles no deben editar los mismos archivos simultáneamente.
 - Usar Lighthouse cuando esté disponible.
 - Nunca afirmar que se ejecutó una medición, test o validación que no se corrió realmente.
 - Toda funcionalidad debe cumplir: diseño aprobado, funcionamiento correcto, responsive, accesible, código de calidad y rendimiento razonable.
+
+## Branch, Commit y Push
+- Mensaje del commit debe iniciar siempre con: `feat:mensaje-explicativo` si es una implementacion o `fix:mensaje-explicativo` si es algún arreglo.
+- Los branch o ramas creadas siempre deben iniciar con: `feature/nombre-branch`.
