@@ -1,0 +1,287 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Dulce Capricho — sistema de diseño de marca
+ * Fuente: docs/propuesta-diseno.md (§2 paleta/tokens, §3 tipografías, §4 layout/estados).
+ * Regla: no se agregan colores fuera de la paleta aprobada ni opacidades que no
+ * correspondan a roles definidos. v1 es solo light: no hay variante oscura.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* ── Paleta de marca (únicos colores permitidos + error derivado aprobado) ── */
+  --color-crema: #fff9ef;
+  --color-rosa-pastel: #e9bfc0;
+  --color-chocolate: #542313;
+  --color-rosa-frutilla: #d96f75;
+  --color-blanco: #ffffff;
+  --color-tinta: #38251f;
+  /* Derivado aprobado: 55 % rosa frutilla + 45 % chocolate */
+  --color-error: #9d4d49;
+
+  /* ── Roles semánticos (alias de la paleta) ── */
+  --color-fondo-base: #fff9ef;
+  --color-fondo-banda: #e9bfc0;
+  --color-superficie-base: #ffffff;
+  --color-superficie-inversa: #542313;
+  --color-superficie-suave: #e9bfc0;
+
+  --color-texto-titulos: #542313;
+  --color-texto-cuerpo: #38251f;
+  --color-texto-secundario: rgb(56 37 31 / 0.8);
+  --color-texto-sobre-inverso: #fff9ef;
+  --color-texto-acento-grande: #d96f75;
+  --color-texto-error: #9d4d49;
+
+  --color-borde-sutil: rgb(84 35 19 / 0.12);
+  --color-borde-control: rgb(84 35 19 / 0.65);
+  --color-borde-fuerte: #542313;
+  --color-borde-sobre-inverso: rgb(255 249 239 / 0.18);
+
+  --color-accion-primario: #542313;
+  --color-accion-primario-hover: #38251f;
+  --color-accion-deshabilitado: #e9bfc0;
+
+  --color-foco: #38251f;
+  --color-overlay: rgb(84 35 19 / 0.45);
+  --color-sombra: rgb(84 35 19 / 0.12);
+  --color-placeholder-texto: rgb(56 37 31 / 0.7);
+
+  /* ── Familias tipográficas (variables cargadas por next/font en layout.tsx) ── */
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-heading: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* ── Escala tipográfica (§3.2) ── */
+  --text-display: clamp(2.5rem, 1.5rem + 3.2vw, 4.25rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
+
+  --text-h1: clamp(2.25rem, 1.75rem + 2vw, 3.5rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h1--font-weight: 600;
+
+  --text-h2: clamp(1.875rem, 1.5rem + 1.5vw, 2.75rem);
+  --text-h2--line-height: 1.12;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 600;
+
+  --text-h3: clamp(1.5rem, 1.375rem + 0.5vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--font-weight: 600;
+
+  --text-h4: clamp(1.25rem, 1.2rem + 0.2vw, 1.375rem);
+  --text-h4--line-height: 1.25;
+  --text-h4--font-weight: 600;
+
+  --text-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.5;
+
+  --text-body: clamp(1rem, 0.98rem + 0.1vw, 1.0625rem);
+  --text-body--line-height: 1.6;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.5;
+
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 500;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0.01em;
+  --text-caption--font-weight: 500;
+
+  --text-button: clamp(0.9375rem, 0.9rem + 0.1vw, 1rem);
+  --text-button--line-height: 1.2;
+  --text-button--font-weight: 600;
+
+  --text-price: 1.125rem;
+  --text-price--line-height: 1.3;
+  --text-price--font-weight: 600;
+
+  --text-admin-title: clamp(1.75rem, 1.6rem + 0.5vw, 2.25rem);
+  --text-admin-title--line-height: 1.15;
+  --text-admin-title--font-weight: 600;
+
+  --text-admin-body: 0.875rem;
+  --text-admin-body--line-height: 1.5;
+
+  /* ── Radios (§4.4) ── */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 24px;
+  --radius-3xl: 24px;
+  --radius-4xl: 9999px;
+  --radius-full: 9999px;
+
+  /* ── Sombras: solo superficies flotantes ── */
+  --shadow-flotante: 0 8px 24px rgb(84 35 19 / 0.12);
+
+  /* ── Movimiento ── */
+  --ease-marca: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Variables que consumen los componentes de shadcn/ui, mapeadas a los
+ * tokens de marca para que rendericen con la paleta y no con grises genéricos.
+ */
+:root {
+  --background: #fff9ef;
+  --foreground: #38251f;
+  --card: #ffffff;
+  --card-foreground: #38251f;
+  --popover: #ffffff;
+  --popover-foreground: #38251f;
+  --primary: #542313;
+  --primary-foreground: #fff9ef;
+  --secondary: #e9bfc0;
+  --secondary-foreground: #38251f;
+  --muted: #e9bfc0;
+  --muted-foreground: rgb(56 37 31 / 0.8);
+  --accent: #e9bfc0;
+  --accent-foreground: #38251f;
+  --destructive: #9d4d49;
+  --border: rgb(84 35 19 / 0.12);
+  --input: rgb(84 35 19 / 0.65);
+  --ring: #38251f;
+  --chart-1: #542313;
+  --chart-2: #d96f75;
+  --chart-3: #e9bfc0;
+  --chart-4: #38251f;
+  --chart-5: #9d4d49;
+  --radius: 8px;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #38251f;
+  --sidebar-primary: #542313;
+  --sidebar-primary-foreground: #fff9ef;
+  --sidebar-accent: #e9bfc0;
+  --sidebar-accent-foreground: #38251f;
+  --sidebar-border: rgb(84 35 19 / 0.12);
+  --sidebar-ring: #38251f;
+}
+
+@theme inline {
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-borde-sutil);
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-fondo-base font-sans text-texto-cuerpo antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-texto-titulos;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-rosa-pastel);
+    color: var(--color-tinta);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-placeholder-texto);
+    opacity: 1;
+  }
+
+  /* Foco visible de marca: anillo doble 2 px Crema + 2 px Tinta, offset 2 px. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-tinta);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-crema);
+  }
+}
+
+/* ── Utilidades de marca ── */
+@utility contenedor {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 48px);
+}
+
+@utility pespunte {
+  border: 1px dashed var(--color-borde-control);
+}
+
+@utility pespunte-inverso {
+  border: 1px dashed rgb(255 249 239 / 0.5);
+}
+
+@utility focus-marca {
+  &:focus-visible {
+    outline: 2px solid var(--color-tinta);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-crema);
+  }
+}
+
+/* ── Respeto global por movimiento reducido ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
