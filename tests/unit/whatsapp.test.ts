@@ -99,7 +99,7 @@ describe("whatsapp · mensajes prearmados", () => {
       "Hola, Dulce Capricho. Quiero hacer un pedido.",
     );
     expect(construirMensajePedidoPersonalizado()).toBe(
-      "Hola, Dulce Capricho. Quiero consultar por una torta personalizada.",
+      "¡Hola Dulce Capricho! Quiero hacer una torta personalizada. Les cuento lo que necesito:",
     );
   });
 

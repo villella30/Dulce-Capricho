@@ -164,7 +164,7 @@
 - **Depende de:** 3.4, 4.5, 4.6, 4.7a, 5.2
 - **Criterio:** los productos mostrados vienen de la BD (seed local); filtros funcionan sin fetch; tests + build en verde → **E2E #1**. La verificación panel → catálogo (edición sin deploy y revalidación) queda en la tarea 7.4.
 
-### [ ] 5.4 Personalizadas
+### [x] 5.4 Personalizadas
 - **Objetivo:** página con copy real de `datos-comerciales.md` §4 (sabores/tamaños, 1 semana de anticipación) y CTA a WhatsApp con mensaje prearmado. Sin formulario de presupuestos (fuera de v1).
 - **Archivos:** `src/app/personalizadas/page.tsx`.
 - **Depende de:** 3.4, 5.3

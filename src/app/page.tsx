@@ -3,6 +3,7 @@ import { getDefaultContent } from "@/lib/content";
 import { createPublicClient } from "@/lib/supabase/public";
 import { CatalogGrid } from "@/components/catalogo/CatalogGrid";
 import type { CatalogProduct } from "@/components/catalogo/ProductCard";
+import { Personalizadas } from "@/components/home/Personalizadas";
 
 export default async function Home() {
   const content = getDefaultContent();
@@ -41,6 +42,7 @@ export default async function Home() {
           />
         </div>
       </section>
+      <Personalizadas whatsapp={content["contact.whatsapp"]} />
     </>
   );
 }
