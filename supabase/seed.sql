@@ -1,10 +1,10 @@
 -- Seed LOCAL de placeholders. No ejecutar como migración de producción.
 
 INSERT INTO public.categories (name, slug, description, sort_order, is_active) VALUES
-  ('Tortas clásicas', 'tortas-clasicas', '[PENDIENTE] Categoría placeholder.', 10, true),
-  ('Tortas frutales', 'tortas-frutales', '[PENDIENTE] Categoría placeholder.', 20, true),
-  ('Especiales', 'especiales', '[PENDIENTE] Categoría placeholder.', 30, true),
-  ('Panes dulces', 'panes-dulces', '[PENDIENTE] Categoría placeholder.', 40, true)
+  ('Clásicas', 'tortas-clasicas', '[PENDIENTE] Categoría placeholder.', 10, true),
+  ('Tartas frutales', 'tortas-frutales', '[PENDIENTE] Categoría placeholder.', 20, true),
+  ('Tortas rellenas', 'especiales', '[PENDIENTE] Categoría placeholder.', 30, true),
+  ('Pan dulce', 'panes-dulces', '[PENDIENTE] Categoría placeholder.', 40, true)
 ON CONFLICT (slug) DO NOTHING;
 
 WITH cat AS (
@@ -52,3 +52,17 @@ INSERT INTO public.site_content (key, value) VALUES
   ('contacto.texto', '[PENDIENTE] Estamos terminando de escribir este texto de presentación y atención. Por ahora, podés escribirnos por WhatsApp o Instagram.'),
   ('footer.texto', '[PENDIENTE] Texto de descripción del pie de página pendiente de confirmar.')
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+
+UPDATE public.categories
+SET name = CASE slug
+  WHEN 'especiales' THEN 'Tortas rellenas'
+  WHEN 'tortas-frutales' THEN 'Tartas frutales'
+  WHEN 'tortas-clasicas' THEN 'Clásicas'
+  WHEN 'panes-dulces' THEN 'Pan dulce'
+END
+WHERE slug IN (
+  'especiales',
+  'tortas-frutales',
+  'tortas-clasicas',
+  'panes-dulces'
+);
