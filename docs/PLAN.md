@@ -233,11 +233,16 @@
   - Tests `tests/integration/crear-pedido.test.ts`: snapshot de precio unitario/nombre desde BD ignorando valores del cliente (incluido total), teléfono normalizado, `ip_hash` de 64 hex sin IP en claro, producto a consultar con total `null`, idempotencia con una sola fila en `orders` y honeypot sin crear pedido ni revalidar. Mocks de `next/headers` y `next/cache`; fixtures con cleanup.
   - Validación: `npm run lint` OK, `npm run typecheck` OK, `npm test` 9 archivos / 111 tests en verde, `npm run build` OK.
 
-### [ ] 6.3b Rate limit + resumen WhatsApp
+### [x] 6.3b Rate limit + resumen WhatsApp
 - **Objetivo:** integrar `register_order_attempt` (service role) antes de crear el pedido y truncado del resumen para `wa.me`.
 - **Archivos:** `src/actions/pedidos.ts`, `src/lib/whatsapp.ts`.
 - **Depende de:** 6.3a
 - **Criterio:** 6.º pedido/hora desde misma IP devuelve `RATE_LIMITED` y **no** inserta fila; resumen respeta el largo máximo.
+- **Resultado (ejecutado):**
+  - `crearPedido` invoca `register_order_attempt` con el `ip_hash` antes de `create_order`; si el contador supera `MAX_ORDERS_PER_HOUR_PER_IP` (5) devuelve `RATE_LIMITED` con mensaje “Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.” sin crear el pedido. Errores o respuestas inválidas de la RPC se tratan como `INTERNAL_ERROR` sin loguear PII.
+  - `construirResumenWhatsApp` en `src/lib/pedidos.ts` arma el mensaje con los datos persistidos devueltos por `create_order` (cliente, referencia, ítems, total, fecha, entrega y observaciones) y lo trunca con `truncarMensaje`/`MAX_LENGTH` (1800). La salida de la action pasa a `{ pedido, resumenWhatsApp }`.
+  - Tests: sexto intento desde la misma IP devuelve `RATE_LIMITED` y no inserta fila; reintento idempotente devuelve el resumen del pedido original (datos persistidos, no los del reintento); resumen con 20 ítems y notas largas respeta `MAX_LENGTH` y termina en elipsis. Se limpian `orders`, `rate_limits` y fixtures de prueba.
+  - Validación: `npm run lint` OK, `npm run typecheck` OK, `npm test` 10 archivos / 114 tests en verde, `npm run build` OK.
 
 ### [ ] 6.3c Tests de la action de pedidos
 - **Objetivo:** tests unitarios (Zod, límites, teléfono, honeypot) e integración (idempotencia, rate limit, errores controlados en español).

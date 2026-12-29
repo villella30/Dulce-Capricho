@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { crearPedido } from "@/actions/pedidos";
 import { generarIdempotencyKey } from "@/lib/carrito";
+import { hashearIp } from "@/lib/pedidos";
+import { MAX_LENGTH } from "@/lib/whatsapp";
 import type { Database } from "@/types/database";
 import {
   createServiceTestClient,
@@ -47,6 +49,14 @@ describe("crearPedido (action)", () => {
   let productConsultarId = "";
   const envPrevio = new Map<EnvKey, string | undefined>();
   const idempotencyKeys: string[] = [];
+  const ipHashes = new Set<string>();
+  const SALT = "salt-de-prueba-6-3a";
+  let contadorIp = 0;
+
+  function usarIp(ip: string) {
+    nextMocks.currentHeaders = new Headers({ "x-forwarded-for": ip });
+    ipHashes.add(hashearIp(ip, SALT));
+  }
 
   beforeAll(async () => {
     const status = getLocalSupabaseStatus();
@@ -55,7 +65,7 @@ describe("crearPedido (action)", () => {
     }
     process.env.NEXT_PUBLIC_SUPABASE_URL = status.API_URL;
     process.env.SUPABASE_SERVICE_ROLE_KEY = status.SERVICE_ROLE_KEY;
-    process.env.IP_HASH_SALT = "salt-de-prueba-6-3a";
+    process.env.IP_HASH_SALT = SALT;
 
     service = createServiceTestClient();
 
@@ -104,9 +114,7 @@ describe("crearPedido (action)", () => {
   });
 
   beforeEach(() => {
-    nextMocks.currentHeaders = new Headers({
-      "x-forwarded-for": "203.0.113.10, 10.0.0.1",
-    });
+    usarIp(`198.51.100.${++contadorIp}`);
     nextMocks.revalidatePath.mockClear();
   });
 
@@ -114,6 +122,9 @@ describe("crearPedido (action)", () => {
     if (service) {
       if (idempotencyKeys.length > 0) {
         await service.from("orders").delete().in("idempotency_key", idempotencyKeys);
+      }
+      if (ipHashes.size > 0) {
+        await service.from("rate_limits").delete().in("ip_hash", [...ipHashes]);
       }
       if (productPrecioId || productConsultarId) {
         await service
@@ -206,6 +217,16 @@ describe("crearPedido (action)", () => {
     ]);
 
     expect(nextMocks.revalidatePath).toHaveBeenCalledWith("/admin");
+
+    const resumen = resultado.data.resumenWhatsApp;
+    expect(resumen).toContain("Hola, Dulce Capricho. Soy Ana Pérez.");
+    expect(resumen).toContain(`Pedido ${resultado.data.pedido.referencia}.`);
+    expect(resumen).toContain("• 2 × Torta fixture 6.3a precio — $ 12.500,50 c/u");
+    expect(resumen).toContain("Total: $ 25.001");
+    expect(resumen).toContain("Entrega: Retiro");
+    expect(resumen).toContain("Observaciones: Sin azúcar");
+    expect(resumen).toContain("Abrir WhatsApp no confirma el pedido");
+    expect(resumen.length).toBeLessThanOrEqual(MAX_LENGTH);
   });
 
   it("devuelve total null cuando algún producto se consulta", async () => {
@@ -217,25 +238,68 @@ describe("crearPedido (action)", () => {
     expect(resultado.ok).toBe(true);
     if (!resultado.ok) return;
     expect(resultado.data.pedido.totalAmount).toBeNull();
+    expect(resultado.data.resumenWhatsApp).toContain("Precio a consultar");
+    expect(resultado.data.resumenWhatsApp).toContain("Total: A confirmar");
   });
 
   it("devuelve el mismo pedido ante reintento con la misma idempotencyKey", async () => {
     const payload = crearPayload();
 
     const primero = await crearPedido(payload);
-    const segundo = await crearPedido(payload);
+    const segundo = await crearPedido({
+      ...payload,
+      cliente: {
+        nombre: "Otra Persona",
+        telefono: "351 123-4567",
+        email: "otra@ejemplo.com",
+      },
+      fulfillment: "envio",
+      observaciones: "Otro texto",
+    });
 
     expect(primero.ok).toBe(true);
     expect(segundo.ok).toBe(true);
     if (!primero.ok || !segundo.ok) return;
     expect(segundo.data.pedido.id).toBe(primero.data.pedido.id);
     expect(segundo.data.pedido.referencia).toBe(primero.data.pedido.referencia);
+    expect(segundo.data.resumenWhatsApp).toBe(primero.data.resumenWhatsApp);
+    expect(segundo.data.resumenWhatsApp).toContain("Soy Ana Pérez.");
+    expect(segundo.data.resumenWhatsApp).not.toContain("Otra Persona");
+    expect(segundo.data.resumenWhatsApp).toContain("Entrega: Retiro");
 
     const { count } = await service
       .from("orders")
       .select("id", { count: "exact", head: true })
       .eq("idempotency_key", payload.idempotencyKey);
     expect(count).toBe(1);
+  });
+
+  it("rechaza el sexto intento por hora desde la misma IP sin crear pedido", async () => {
+    usarIp("192.0.2.77");
+    const payload = crearPayload();
+
+    for (let intento = 1; intento <= 5; intento += 1) {
+      const resultado = await crearPedido(payload);
+      expect(resultado.ok).toBe(true);
+    }
+
+    const sexto = crearPayload();
+    nextMocks.revalidatePath.mockClear();
+    const resultado = await crearPedido(sexto);
+
+    expect(resultado.ok).toBe(false);
+    if (resultado.ok) return;
+    expect(resultado.error.code).toBe("RATE_LIMITED");
+    expect(resultado.error.message).toBe(
+      "Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.",
+    );
+    expect(nextMocks.revalidatePath).not.toHaveBeenCalled();
+
+    const { count } = await service
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("idempotency_key", sexto.idempotencyKey);
+    expect(count).toBe(0);
   });
 
   it("rechaza el honeypot con VALIDATION_ERROR genérica y no crea pedido", async () => {

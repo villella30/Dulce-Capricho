@@ -10,4 +10,5 @@ export interface PedidoCreado {
 
 export interface CrearPedidoData {
   pedido: PedidoCreado;
+  resumenWhatsApp: string;
 }

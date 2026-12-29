@@ -8,14 +8,16 @@ import {
   crearPedidoSchema,
   tieneHoneypotCompleto,
 } from "@/lib/validations/pedido";
+import { MAX_ORDERS_PER_HOUR_PER_IP } from "@/lib/constants";
 import {
+  construirResumenWhatsApp,
   hashearIp,
   mapearErrorRpc,
   obtenerIpDeHeaders,
   parsearPedidoRpc,
 } from "@/lib/pedidos";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { ResultadoAccion } from "@/types/acciones";
+import type { CodigoErrorAccion, ResultadoAccion } from "@/types/acciones";
 import type { CrearPedidoData } from "@/types/pedidos";
 
 const MENSAJE_INTERNO =
@@ -23,9 +25,11 @@ const MENSAJE_INTERNO =
 const MENSAJE_HONEYPOT =
   "No pudimos procesar el pedido. Revisá los datos e intentá de nuevo.";
 const MENSAJE_VALIDACION = "Revisá los datos del pedido.";
+const MENSAJE_RATE_LIMIT =
+  "Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.";
 
 function fallo(
-  code: "VALIDATION_ERROR" | "INTERNAL_ERROR",
+  code: CodigoErrorAccion,
   message: string,
 ): ResultadoAccion<CrearPedidoData> {
   return { ok: false, error: { code, message } };
@@ -61,6 +65,29 @@ export async function crearPedido(
     const listaHeaders = await headers();
     const ipHash = hashearIp(obtenerIpDeHeaders(listaHeaders), salt);
     const supabase = createAdminClient();
+
+    const { data: intento, error: intentoError } = await supabase.rpc(
+      "register_order_attempt",
+      { p_ip_hash: ipHash },
+    );
+
+    if (intentoError) {
+      console.error(
+        "[pedidos] Falló register_order_attempt:",
+        intentoError.code ?? "sin-código",
+      );
+      return fallo("INTERNAL_ERROR", MENSAJE_INTERNO);
+    }
+
+    const conteo = Number(intento);
+    if (!Number.isFinite(conteo)) {
+      console.error("[pedidos] Respuesta inválida de register_order_attempt.");
+      return fallo("INTERNAL_ERROR", MENSAJE_INTERNO);
+    }
+
+    if (conteo > MAX_ORDERS_PER_HOUR_PER_IP) {
+      return fallo("RATE_LIMITED", MENSAJE_RATE_LIMIT);
+    }
 
     const { data, error } = await supabase.rpc("create_order", {
       p_payload: {
@@ -103,6 +130,7 @@ export async function crearPedido(
           totalAmount: pedidoRpc.totalAmount,
           fechaDeseada: pedidoRpc.desiredDate,
         },
+        resumenWhatsApp: construirResumenWhatsApp(pedidoRpc),
       },
     };
   } catch (error) {

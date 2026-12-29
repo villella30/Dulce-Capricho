@@ -7,6 +7,11 @@ import {
   type OrderStatus,
 } from "@/lib/constants";
 import { parseFechaIso } from "@/lib/format";
+import {
+  construirMensajeResumenPedido,
+  MAX_LENGTH as MAX_LENGTH_RESUMEN_WHATSAPP,
+  truncarMensaje,
+} from "@/lib/whatsapp";
 import type { CodigoErrorAccion } from "@/types/acciones";
 
 export interface PedidoRpc {
@@ -104,6 +109,24 @@ function parsearTotal(valor: unknown): number | null | undefined {
     if (Number.isFinite(numero)) return numero;
   }
   return undefined;
+}
+
+export function construirResumenWhatsApp(pedido: PedidoRpc): string {
+  const mensaje = construirMensajeResumenPedido({
+    nombreCliente: pedido.customerName,
+    referencia: pedido.reference,
+    items: pedido.items.map((item) => ({
+      nombre: item.productName,
+      cantidad: item.quantity,
+      precioUnitario: item.unitPrice,
+    })),
+    total: pedido.totalAmount,
+    fechaDeseada: pedido.desiredDate,
+    entrega: pedido.fulfillment,
+    observaciones: pedido.customerNotes,
+  });
+
+  return truncarMensaje(mensaje, MAX_LENGTH_RESUMEN_WHATSAPP);
 }
 
 export function parsearPedidoRpc(valor: unknown): PedidoRpc | null {
