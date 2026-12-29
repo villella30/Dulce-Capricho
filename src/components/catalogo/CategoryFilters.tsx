@@ -19,19 +19,19 @@ export function CategoryFilters({
   onChange,
 }: CategoryFiltersProps) {
   return (
-    <div
+    <nav
       aria-label="Filtrar productos por categoría"
-      className="flex flex-wrap gap-2"
+      className="mx-auto flex max-w-full justify-start gap-2.5 overflow-x-auto px-1 sm:justify-center"
     >
       <button
         type="button"
         aria-pressed={activeSlug === null}
         onClick={() => onChange(null)}
         className={[
-          "focus-marca h-11 rounded-sm border px-4 text-label transition-[background-color,border-color,color]",
+          "focus-marca relative h-11 shrink-0 rounded-full border px-5 text-label transition-[color,background-color,border-color]",
           activeSlug === null
             ? "border-chocolate bg-chocolate text-crema"
-            : "border-borde-control bg-fondo-base text-chocolate hover:border-tinta hover:bg-rosa-pastel hover:text-tinta",
+            : "border-borde-sutil bg-blanco text-chocolate hover:border-borde-control",
         ].join(" ")}
       >
         Todas
@@ -45,16 +45,16 @@ export function CategoryFilters({
             aria-pressed={active}
             onClick={() => onChange(category.slug)}
             className={[
-              "focus-marca h-11 rounded-sm border px-4 text-label transition-[background-color,border-color,color]",
+              "focus-marca relative h-11 shrink-0 rounded-full border px-5 text-label transition-[color,background-color,border-color]",
               active
                 ? "border-chocolate bg-chocolate text-crema"
-                : "border-borde-control bg-fondo-base text-chocolate hover:border-tinta hover:bg-rosa-pastel hover:text-tinta",
+                : "border-borde-sutil bg-blanco text-chocolate hover:border-borde-control",
             ].join(" ")}
           >
             {category.name}
           </button>
         );
       })}
-    </div>
+    </nav>
   );
 }

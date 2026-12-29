@@ -164,31 +164,31 @@
 - **Depende de:** 3.4, 4.5, 4.6, 4.7a, 5.2
 - **Criterio:** los productos mostrados vienen de la BD (seed local); filtros funcionan sin fetch; tests + build en verde → **E2E #1**. La verificación panel → catálogo (edición sin deploy y revalidación) queda en la tarea 7.4.
 
-### [ ] 5.4 Personalizadas
+### [x] 5.4 Personalizadas
 - **Objetivo:** página con copy real de `datos-comerciales.md` §4 (sabores/tamaños, 1 semana de anticipación) y CTA a WhatsApp con mensaje prearmado. Sin formulario de presupuestos (fuera de v1).
 - **Archivos:** `src/app/personalizadas/page.tsx`.
 - **Depende de:** 3.4, 5.3
 - **Criterio:** CTA abre wa.me con el texto correcto; número tomado de `site_content`/`lib/content.ts`.
 
-### [ ] 5.5 Nosotros
+### [x] 5.5 Nosotros
 - **Objetivo:** presentación del emprendimiento leyendo `site_content` con fallback en `lib/content.ts` (textos del usuario pendientes → placeholder marcado).
 - **Archivos:** `src/app/nosotros/page.tsx`.
 - **Depende de:** 4.6, 5.4
 - **Criterio:** sin datos duros en componentes; cambiar un valor en `site_content` cambia la página tras revalidar.
 
-### [ ] 5.6 Contacto
+### [x] 5.6 Contacto
 - **Objetivo:** WhatsApp + Instagram + zona de envío (`contact.zona_envio`, hoy `Lomas de Zamora` confirmada), todo leído de `site_content`. Sin dirección ni horarios inventados.
 - **Archivos:** `src/app/contacto/page.tsx`.
 - **Depende de:** 5.5
 - **Criterio:** solo datos confirmados visibles; links externos accesibles (`rel`, foco); ningún dato de contacto hardcodeado.
 
-### [ ] 5.7 Footer
+### [x] 5.7 Footer
 - **Objetivo:** información general y redes, cierre de la sección de navegación.
 - **Archivos:** `src/components/layout/Footer.tsx`.
 - **Depende de:** 5.6
 - **Criterio:** todas las secciones del orden fijo implementadas; smoke E2E de navegación completa.
 
-### [ ] 5.8 Errores y SEO básico
+### [x] 5.8 Errores y SEO básico
 - **Objetivo:** `error.tsx`, `not-found.tsx` en español; metadata por página (incluye `icons`/favicon, integrado cuando los assets de `datos-comerciales.md` §5 estén confirmados — hoy `PENDIENTE`), `sitemap.ts`, `robots.ts`.
 - **Archivos:** `src/app/{error,not-found,sitemap,robots}.*`, metadata en cada `page.tsx`.
 - **Depende de:** 5.7

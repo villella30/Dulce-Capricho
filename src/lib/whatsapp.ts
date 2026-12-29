@@ -82,7 +82,7 @@ export function construirMensajeConsultaGeneral(): string {
 
 /** Mensaje prearmado para consultar por una torta personalizada. */
 export function construirMensajePedidoPersonalizado(): string {
-  return "Hola, Dulce Capricho. Quiero consultar por una torta personalizada.";
+  return "¡Hola Dulce Capricho! Quiero hacer una torta personalizada. Les cuento lo que necesito:";
 }
 
 export interface ResumenPedidoItem {

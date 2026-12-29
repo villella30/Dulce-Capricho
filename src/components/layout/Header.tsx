@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Camera, Menu, MessageCircle, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -43,24 +43,31 @@ export function Header({ whatsapp, instagram }: HeaderProps) {
   const instagramUrl = `https://instagram.com/${instagram.replace(/^@/, "")}`;
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-borde-sutil bg-fondo-base md:h-[72px]">
-      <div className="contenedor flex h-full items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 h-20 border-b border-borde-sutil bg-crema/95 backdrop-blur-md">
+      <div className="contenedor relative flex h-full items-center justify-between">
         <Link
           href="/"
           aria-label="Dulce Capricho — inicio"
-          className="focus-marca flex shrink-0 items-center rounded-sm"
+          className="focus-marca flex shrink-0 items-center gap-3 rounded-sm"
         >
           <Image
             src="/brand/LogoDC.jpeg"
             alt="Dulce Capricho — tortas caseras"
-            width={48}
-            height={48}
+            width={64}
+            height={64}
             priority
-            className="h-11 w-11 object-contain md:h-12 md:w-12"
+            className="h-14 w-14 object-contain"
           />
+          <span className="hidden leading-none sm:block">
+            <span className="block font-heading text-[21px] font-semibold tracking-tight text-chocolate">Dulce Capricho</span>
+            <span className="mt-1 block font-heading text-xs italic text-chocolate/70">Pastelería artesanal</span>
+          </span>
         </Link>
 
-        <nav aria-label="Navegación principal" className="hidden items-center gap-6 lg:flex">
+        <nav
+          aria-label="Navegación principal"
+          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 lg:flex xl:gap-9"
+        >
           {NAV_ITEMS.map((item) => {
             const activo = estaActivo(pathname, item.href);
             return (
@@ -69,8 +76,8 @@ export function Header({ whatsapp, instagram }: HeaderProps) {
                 href={item.href}
                 aria-current={activo ? "page" : undefined}
                 className={[
-                  "focus-marca relative flex h-[72px] items-center text-label text-chocolate",
-                  "after:absolute after:right-0 after:bottom-[17px] after:left-0 after:h-0.5",
+                  "focus-marca relative flex h-[72px] items-center text-label whitespace-nowrap text-chocolate",
+                  "after:absolute after:right-0 after:bottom-[17px] after:left-0 after:h-px",
                   activo
                     ? "after:bg-rosa-frutilla"
                     : "after:bg-transparent hover:after:bg-chocolate",
@@ -83,25 +90,24 @@ export function Header({ whatsapp, instagram }: HeaderProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-1 md:gap-2">
+        <div className="flex items-center gap-1 sm:gap-3">
           <Link
             href="/carrito"
-            aria-label="Carrito"
-            className="focus-marca relative flex h-11 items-center gap-2 rounded-sm px-2 text-label text-chocolate hover:bg-rosa-pastel md:px-3"
+            aria-label="Ver mi pedido"
+            aria-current={pathname === "/carrito" ? "page" : undefined}
+            className="focus-marca inline-flex h-11 items-center gap-2 rounded-full border border-borde-control bg-blanco px-3.5 text-label text-chocolate"
           >
-            <ShoppingBag aria-hidden="true" className="size-5" />
-            <span className="hidden md:inline">Carrito</span>
+            <ShoppingBag aria-hidden="true" className="size-4" />
+            <span className="hidden sm:inline">Mi pedido</span>
           </Link>
-
           <Button
             asChild
             variant="outline"
             size="sm"
-            className="hidden md:inline-flex"
+            className="hidden border-borde-control px-4 lg:inline-flex"
           >
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              <MessageCircle aria-hidden="true" />
-              Escribinos
+              WhatsApp
             </a>
           </Button>
 
@@ -110,7 +116,7 @@ export function Header({ whatsapp, instagram }: HeaderProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="lg:hidden"
+                className="rounded-sm lg:hidden"
                 aria-label="Abrir menú"
                 aria-controls="menu-movil"
               >
@@ -121,16 +127,18 @@ export function Header({ whatsapp, instagram }: HeaderProps) {
               id="menu-movil"
               side="right"
               showCloseButton={false}
-              className="w-full border-l-0 p-0 sm:max-w-sm"
+              className="w-full border-l border-borde-sutil p-0 shadow-none sm:max-w-sm"
             >
-              <SheetHeader className="border-b border-borde-sutil pr-16">
-                <SheetTitle>Dulce Capricho</SheetTitle>
-                <SheetDescription>Menú principal</SheetDescription>
+              <SheetHeader className="h-16 justify-center border-b border-borde-sutil px-5 pr-16">
+                <SheetTitle className="text-h4">Menú</SheetTitle>
+                <SheetDescription className="sr-only">
+                  Menú principal de Dulce Capricho
+                </SheetDescription>
                 <SheetClose asChild>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute top-3 right-3"
+                    className="absolute top-2 right-3 rounded-sm"
                     aria-label="Cerrar menú"
                   >
                     <X aria-hidden="true" />
@@ -146,7 +154,12 @@ export function Header({ whatsapp, instagram }: HeaderProps) {
                       <Link
                         href={item.href}
                         aria-current={activo ? "page" : undefined}
-                        className="focus-marca flex h-12 items-center border-b border-borde-sutil px-6 text-body text-chocolate hover:bg-rosa-pastel"
+                        className={[
+                          "focus-marca flex h-12 items-center border-b border-borde-sutil px-6 text-body",
+                          activo
+                            ? "bg-rosa-pastel/50 font-semibold text-tinta"
+                            : "text-chocolate hover:bg-rosa-pastel/60",
+                        ].join(" ")}
                       >
                         {item.label}
                       </Link>
@@ -155,20 +168,18 @@ export function Header({ whatsapp, instagram }: HeaderProps) {
                 })}
               </nav>
 
-              <div className="flex flex-col gap-3 p-6">
+              <div className="flex flex-col gap-3 px-5 py-6">
                 <Button asChild>
                   <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle aria-hidden="true" />
-                    Escribinos por WhatsApp
+                    Consultar por WhatsApp
                   </a>
                 </Button>
                 <a
                   href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="focus-marca flex h-11 items-center gap-2 rounded-sm px-3 text-label text-chocolate hover:bg-rosa-pastel"
+                  className="focus-marca flex h-11 items-center rounded-sm text-label text-chocolate underline-offset-4 hover:underline"
                 >
-                  <Camera aria-hidden="true" className="size-5" />
                   {instagram}
                 </a>
               </div>

@@ -1,8 +1,19 @@
+import type { Metadata } from "next";
+
 import { Hero } from "@/components/home/Hero";
 import { getDefaultContent } from "@/lib/content";
 import { createPublicClient } from "@/lib/supabase/public";
 import { CatalogGrid } from "@/components/catalogo/CatalogGrid";
 import type { CatalogProduct } from "@/components/catalogo/ProductCard";
+import { Personalizadas } from "@/components/home/Personalizadas";
+import { Contacto } from "@/components/home/Contacto";
+import { Nosotros } from "@/components/home/Nosotros";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default async function Home() {
   const content = getDefaultContent();
@@ -23,13 +34,14 @@ export default async function Home() {
   const products = (productsResult.data ?? []) as CatalogProduct[];
 
   return (
-    <>
+    <main id="contenido-principal">
       <Hero title={content["hero.title"]} slides={content["hero.slides"]} />
-      <section aria-labelledby="catalogo-inicio" className="border-t border-borde-sutil bg-fondo-base py-12 md:py-16">
+      <section aria-labelledby="catalogo-inicio" className="border-t border-borde-sutil bg-fondo-base py-16 md:py-24">
         <div className="contenedor">
-          <header className="mb-8 max-w-2xl">
-            <h2 id="catalogo-inicio" className="text-h2 text-texto-titulos">Catálogo</h2>
-            <p className="mt-3 text-lead text-texto-cuerpo">Elegí tus favoritos y armá tu pedido.</p>
+          <header className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
+            <p className="font-heading text-lg italic text-chocolate/75">Nuestra carta artesanal</p>
+            <h2 id="catalogo-inicio" className="mt-1 text-h2 text-texto-titulos">Catálogo de tortas</h2>
+            <p className="mt-3 text-body text-texto-cuerpo">Elegí tus favoritas y coordiná tu pedido por WhatsApp.</p>
           </header>
           <CatalogGrid
             categories={categories}
@@ -41,6 +53,17 @@ export default async function Home() {
           />
         </div>
       </section>
-    </>
+      <Personalizadas whatsapp={content["contact.whatsapp"]} />
+      <Nosotros
+        title={content["nosotros.title"]}
+        body={content["nosotros.body"]}
+      />
+      <Contacto
+        whatsapp={content["contact.whatsapp"]}
+        instagram={content["contact.instagram"]}
+        zonaEnvio={content["contact.zona_envio"]}
+        texto={content["contacto.texto"]}
+      />
+    </main>
   );
 }
