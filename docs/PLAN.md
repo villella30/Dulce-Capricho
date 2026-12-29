@@ -219,11 +219,19 @@
   - Se omitieron a propósito formulario, envío y Server Action (corresponden a 6.3/6.4). Tests nuevos de subtotal y restauración.
   - Validación: `npm run lint` OK, `npm run typecheck` OK, `npm test` 8 archivos / 107 tests en verde, `npm run build` OK (ruta `/carrito` estática). Verificación manual/E2E en navegador pendiente por `libnspr4.so` faltante en este WSL.
 
-### [ ] 6.3a Server Action `crearPedido` + RPC `create_order`
+### [x] 6.3a Server Action `crearPedido` + RPC `create_order`
 - **Objetivo:** Zod según `CONTRATO_ACCIONES.md` §3 y §4, honeypot (rechazo con `VALIDATION_ERROR` genérica, sin `details` ni nombre del campo), normalización de teléfono, cálculo de `ip_hash`, llamada a `create_order` (con service role), mapeo de errores (`VALIDATION_ERROR`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`) y `revalidatePath`.
 - **Archivos:** `src/actions/pedidos.ts`, `src/lib/validations/pedido.ts`.
 - **Depende de:** 3.4, 4.4, 4.6, 6.2
 - **Criterio:** tests de integración confirman snapshot de precios desde la BD (no del cliente), devolución del pedido existente ante reenvío con misma `idempotencyKey` y que el honeypot no crea pedido.
+- **Resultado (ejecutado):**
+  - `zod@4.6.7` agregado como dependencia directa exacta; tipos de envelope en `src/types/acciones.ts` y salida en `src/types/pedidos.ts`.
+  - `src/lib/validations/pedido.ts`: schema completo (1–20 líneas sin duplicados, cantidades 1–999, nombre 2–120, teléfono normalizado con `normalizarTelefonoAR`, email opcional, fecha real y estrictamente futura en `America/Argentina/Buenos_Aires`, fulfillment opcional, observaciones ≤1000, `idempotencyKey` UUID v4) con mensajes en español rioplatense. Honeypot se evalúa antes de Zod: cualquier valor no vacío devuelve `VALIDATION_ERROR` genérica sin `details` ni nombre del campo.
+  - `src/lib/pedidos.ts`: extracción de IP (`x-forwarded-for` → `x-real-ip` → `sin-ip`), hash HMAC-SHA256 con `IP_HASH_SALT` (64 hex), mapeo de errores RPC y parseo defensivo de la respuesta de `create_order`.
+  - `src/actions/pedidos.ts`: `crearPedido(input: unknown)` valida, hashea la IP, invoca `create_order` con service role, mapea errores (`VALIDATION_ERROR`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `INTERNAL_ERROR`), loguea solo contexto/código sin PII y ejecuta `revalidatePath('/admin')` tras éxito. Salida: `{ pedido: { id, referencia, estado, totalAmount, fechaDeseada } }` (el resumen WhatsApp y el rate limit se agregan en 6.3b).
+  - `0004_functions.sql`: `create_order` distingue `producto inexistente` (inexistente o `is_active = false`) de `producto no disponible` (`no_disponible`) y devuelve también `customerName`, `fulfillment` y `customerNotes` guardados en ambas ramas (nuevo pedido e idempotente), para armar el resumen con datos persistidos. Se ejecutó `npx supabase db reset`.
+  - Tests `tests/integration/crear-pedido.test.ts`: snapshot de precio unitario/nombre desde BD ignorando valores del cliente (incluido total), teléfono normalizado, `ip_hash` de 64 hex sin IP en claro, producto a consultar con total `null`, idempotencia con una sola fila en `orders` y honeypot sin crear pedido ni revalidar. Mocks de `next/headers` y `next/cache`; fixtures con cleanup.
+  - Validación: `npm run lint` OK, `npm run typecheck` OK, `npm test` 9 archivos / 111 tests en verde, `npm run build` OK.
 
 ### [ ] 6.3b Rate limit + resumen WhatsApp
 - **Objetivo:** integrar `register_order_attempt` (service role) antes de crear el pedido y truncado del resumen para `wa.me`.

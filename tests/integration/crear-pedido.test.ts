@@ -1,0 +1,261 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { crearPedido } from "@/actions/pedidos";
+import { generarIdempotencyKey } from "@/lib/carrito";
+import type { Database } from "@/types/database";
+import {
+  createServiceTestClient,
+  getLocalSupabaseStatus,
+} from "./helpers/supabase";
+
+const nextMocks = vi.hoisted(() => ({
+  currentHeaders: new Headers(),
+  revalidatePath: vi.fn(),
+}));
+
+vi.mock("next/headers", () => ({
+  headers: async () => nextMocks.currentHeaders,
+}));
+
+vi.mock("next/cache", () => ({
+  revalidatePath: nextMocks.revalidatePath,
+}));
+
+const ENV_KEYS = [
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "IP_HASH_SALT",
+] as const;
+
+type EnvKey = (typeof ENV_KEYS)[number];
+
+interface PayloadPedido {
+  items: { productoId: string; cantidad: number }[];
+  cliente: { nombre: string; telefono: string; email?: string };
+  fechaDeseada: string;
+  fulfillment?: "envio" | "retiro";
+  observaciones?: string;
+  idempotencyKey: string;
+  honeypot?: string;
+}
+
+describe("crearPedido (action)", () => {
+  let service: SupabaseClient<Database>;
+  let categoryId = "";
+  let productPrecioId = "";
+  let productConsultarId = "";
+  const envPrevio = new Map<EnvKey, string | undefined>();
+  const idempotencyKeys: string[] = [];
+
+  beforeAll(async () => {
+    const status = getLocalSupabaseStatus();
+    for (const key of ENV_KEYS) {
+      envPrevio.set(key, process.env[key]);
+    }
+    process.env.NEXT_PUBLIC_SUPABASE_URL = status.API_URL;
+    process.env.SUPABASE_SERVICE_ROLE_KEY = status.SERVICE_ROLE_KEY;
+    process.env.IP_HASH_SALT = "salt-de-prueba-6-3a";
+
+    service = createServiceTestClient();
+
+    const sufijo = crypto.randomUUID().slice(0, 8);
+    const { data: categoria, error: categoriaError } = await service
+      .from("categories")
+      .insert({
+        name: `Categoría pedidos ${sufijo}`,
+        slug: `categoria-pedidos-${sufijo}`,
+        is_active: true,
+      })
+      .select("id")
+      .single();
+    expect(categoriaError).toBeNull();
+    if (!categoria) throw new Error("No se pudo crear la categoría de prueba.");
+    categoryId = categoria.id;
+
+    const { data: productos, error: productosError } = await service
+      .from("products")
+      .insert([
+        {
+          category_id: categoryId,
+          name: "Torta fixture 6.3a precio",
+          slug: `fixture-6-3a-precio-${sufijo}`,
+          price: 12500.5,
+          availability: "disponible",
+          is_active: true,
+        },
+        {
+          category_id: categoryId,
+          name: "Torta fixture 6.3a consultar",
+          slug: `fixture-6-3a-consultar-${sufijo}`,
+          price: null,
+          availability: "a_pedido",
+          is_active: true,
+        },
+      ])
+      .select("id,name");
+    expect(productosError).toBeNull();
+    if (!productos || productos.length !== 2) {
+      throw new Error("No se pudieron crear los productos de prueba.");
+    }
+
+    productPrecioId = productos.find((p) => p.name.includes("precio"))!.id;
+    productConsultarId = productos.find((p) => p.name.includes("consultar"))!.id;
+  });
+
+  beforeEach(() => {
+    nextMocks.currentHeaders = new Headers({
+      "x-forwarded-for": "203.0.113.10, 10.0.0.1",
+    });
+    nextMocks.revalidatePath.mockClear();
+  });
+
+  afterAll(async () => {
+    if (service) {
+      if (idempotencyKeys.length > 0) {
+        await service.from("orders").delete().in("idempotency_key", idempotencyKeys);
+      }
+      if (productPrecioId || productConsultarId) {
+        await service
+          .from("products")
+          .delete()
+          .in("id", [productPrecioId, productConsultarId]);
+      }
+      if (categoryId) {
+        await service.from("categories").delete().eq("id", categoryId);
+      }
+    }
+
+    for (const key of ENV_KEYS) {
+      const previo = envPrevio.get(key);
+      if (previo === undefined) delete process.env[key];
+      else process.env[key] = previo;
+    }
+  });
+
+  function crearPayload(): PayloadPedido {
+    const idempotencyKey = generarIdempotencyKey();
+    idempotencyKeys.push(idempotencyKey);
+    return {
+      items: [{ productoId: productPrecioId, cantidad: 2 }],
+      cliente: {
+        nombre: "Ana Pérez",
+        telefono: "11 2345-6789",
+        email: "",
+      },
+      fechaDeseada: "2099-05-10",
+      fulfillment: "retiro",
+      observaciones: "Sin azúcar",
+      idempotencyKey,
+    };
+  }
+
+  it("hace snapshot del precio y nombre desde la BD e ignora valores del cliente", async () => {
+    const payload = crearPayload();
+    const payloadConPrecioFalso = {
+      ...payload,
+      total: 1,
+      items: [{ ...payload.items[0], precio: 1, nombre: "Precio falso" }],
+    };
+
+    const resultado = await crearPedido(payloadConPrecioFalso);
+
+    expect(resultado.ok).toBe(true);
+    if (!resultado.ok) return;
+    expect(resultado.data.pedido).toMatchObject({
+      estado: "pendiente",
+      totalAmount: 25001,
+      fechaDeseada: "2099-05-10",
+    });
+    expect(resultado.data.pedido.referencia).toHaveLength(12);
+    expect(resultado.data.pedido.id).toBeTruthy();
+
+    const { data: orden, error } = await service
+      .from("orders")
+      .select(
+        "id,total_amount,ip_hash,status,customer_name,customer_phone,customer_email,idempotency_key,desired_date,fulfillment,customer_notes",
+      )
+      .eq("id", resultado.data.pedido.id)
+      .single();
+    expect(error).toBeNull();
+    expect(orden).toMatchObject({
+      id: resultado.data.pedido.id,
+      total_amount: 25001,
+      status: "pendiente",
+      customer_name: "Ana Pérez",
+      customer_phone: "+54 9 11 2345-6789",
+      customer_email: null,
+      desired_date: "2099-05-10",
+      fulfillment: "retiro",
+      customer_notes: "Sin azúcar",
+    });
+    expect(orden?.ip_hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(orden?.ip_hash).not.toContain("203.0.113.10");
+
+    const { data: items, error: itemsError } = await service
+      .from("order_items")
+      .select("product_name,unit_price,quantity")
+      .eq("order_id", resultado.data.pedido.id);
+    expect(itemsError).toBeNull();
+    expect(items).toEqual([
+      {
+        product_name: "Torta fixture 6.3a precio",
+        unit_price: 12500.5,
+        quantity: 2,
+      },
+    ]);
+
+    expect(nextMocks.revalidatePath).toHaveBeenCalledWith("/admin");
+  });
+
+  it("devuelve total null cuando algún producto se consulta", async () => {
+    const payload = crearPayload();
+    payload.items = [{ productoId: productConsultarId, cantidad: 3 }];
+
+    const resultado = await crearPedido(payload);
+
+    expect(resultado.ok).toBe(true);
+    if (!resultado.ok) return;
+    expect(resultado.data.pedido.totalAmount).toBeNull();
+  });
+
+  it("devuelve el mismo pedido ante reintento con la misma idempotencyKey", async () => {
+    const payload = crearPayload();
+
+    const primero = await crearPedido(payload);
+    const segundo = await crearPedido(payload);
+
+    expect(primero.ok).toBe(true);
+    expect(segundo.ok).toBe(true);
+    if (!primero.ok || !segundo.ok) return;
+    expect(segundo.data.pedido.id).toBe(primero.data.pedido.id);
+    expect(segundo.data.pedido.referencia).toBe(primero.data.pedido.referencia);
+
+    const { count } = await service
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("idempotency_key", payload.idempotencyKey);
+    expect(count).toBe(1);
+  });
+
+  it("rechaza el honeypot con VALIDATION_ERROR genérica y no crea pedido", async () => {
+    const payload = { ...crearPayload(), honeypot: "http://spam.example" };
+
+    const resultado = await crearPedido(payload);
+
+    expect(resultado.ok).toBe(false);
+    if (resultado.ok) return;
+    expect(resultado.error.code).toBe("VALIDATION_ERROR");
+    expect(resultado.error.details).toBeUndefined();
+    const serializado = JSON.stringify(resultado.error);
+    expect(serializado).not.toContain("honeypot");
+    expect(serializado).not.toContain("http://spam.example");
+
+    const { count } = await service
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("idempotency_key", payload.idempotencyKey);
+    expect(count).toBe(0);
+    expect(nextMocks.revalidatePath).not.toHaveBeenCalled();
+  });
+});

@@ -74,6 +74,9 @@ BEGIN
       'status', v_existing.status,
       'totalAmount', v_existing.total_amount,
       'desiredDate', v_existing.desired_date,
+      'customerName', v_existing.customer_name,
+      'fulfillment', v_existing.fulfillment,
+      'customerNotes', v_existing.customer_notes,
       'items', v_items
     );
   END IF;
@@ -113,11 +116,13 @@ BEGIN
 
     SELECT * INTO v_product
     FROM public.products
-    WHERE id = v_product_id
-      AND is_active = true
-      AND availability <> 'no_disponible';
+    WHERE id = v_product_id;
 
-    IF NOT FOUND THEN
+    IF NOT FOUND OR NOT v_product.is_active THEN
+      RAISE EXCEPTION 'producto inexistente';
+    END IF;
+
+    IF v_product.availability = 'no_disponible' THEN
       RAISE EXCEPTION 'producto no disponible';
     END IF;
 
@@ -203,6 +208,9 @@ BEGIN
     'status', v_order.status,
     'totalAmount', v_order.total_amount,
     'desiredDate', v_order.desired_date,
+    'customerName', v_order.customer_name,
+    'fulfillment', v_order.fulfillment,
+    'customerNotes', v_order.customer_notes,
     'items', v_items
   );
 END;
