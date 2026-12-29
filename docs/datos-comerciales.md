@@ -43,8 +43,7 @@ Repetí este bloque por cada producto:
 - **Anticipación mínima para pedidos:** `1 semana`
 - **Info que se pide por WhatsApp:** `Cualquier informacion`
 
-
-## 6. Assets (imágenes)
+## 5. Assets (imágenes)
 
 Subí los archivos en las carpetas indicadas. Nombres sugeridos en minúsculas, sin espacios ni acentos (usar guiones).
 
@@ -56,8 +55,13 @@ Subí los archivos en las carpetas indicadas. Nombres sugeridos en minúsculas, 
 
 Formatos recomendados: logo en SVG (si es posible); fotos en JPG/WebP de buena calidad (mínimo 1600 px de ancho para hero).
 
-## 7. Pendientes para admin y pedidos
+**Estado actual de assets:** `public/brand/LogoDC.jpeg` (logo en JPEG, sin isotipo ni favicon); `public/hero/` vacío (`PENDIENTE`); `public/products/` con 7 fotos placeholder.
+
+## 6. Pendientes para admin, pedidos y producto
 
 - **¿Quién administra el panel?:** `PENDIENTE`
 - **Email(s) de acceso al panel:** `PENDIENTE`
 - **Proyecto Supabase (se completa en la etapa de implementación):** `PENDIENTE`
+- **Anticipación mínima para pedidos de catálogo (no personalizadas):** `PENDIENTE` (definir cuántos días de anticipación exige el formulario de pedidos)
+- **Política de retención/borrado de datos personales de pedidos:** `PENDIENTE` (qué se guarda, cuánto tiempo y cómo se borra/anonimiza)
+- **Límite de pedidos por IP/hora (anti-spam):** sugerido `5`, confirmar si se ajusta

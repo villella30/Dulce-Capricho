@@ -10,6 +10,11 @@
 
 - `docs/brand-and-design-direction.md` — marca, paleta, tipografías, secciones de la página, administración, pedidos y restricciones comerciales.
 - `docs/development-workflow.md` — flujo de trabajo por etapas, roles y criterios de calidad/rendimiento.
+- `docs/ARQUITECTURA.md` — stack, decisiones, clientes Supabase, autorización, RPC y estructura de carpetas.
+- `docs/MODELO_DATOS.md` — esquema SQL, RLS, RPC, índices y reglas de negocio del modelo.
+- `docs/CONTRATO_ACCIONES.md` — contrato único de Server Actions (reemplaza al antiguo contrato REST).
+- `docs/PLAN.md` — tareas, dependencias, hitos y criterios de aceptación.
+- `docs/datos-comerciales.md` — datos reales confirmados y `PENDIENTE` (no inventar nada que falte).
 - `.opencode/skills/dulce-capricho-brand-design/SKILL.md` — reglas detalladas de identidad visual y UX; debe cargarse para cualquier trabajo de UI.
 
 ## Agentes disponibles
@@ -75,3 +80,21 @@ Los roles no deben editar los mismos archivos simultáneamente.
 ## Branch, Commit y Push
 - Mensaje del commit debe iniciar siempre con: `feat:mensaje-explicativo` si es una implementacion o `fix:mensaje-explicativo` si es algún arreglo.
 - Los branch o ramas creadas siempre deben iniciar con: `feature/nombre-branch`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
