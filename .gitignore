@@ -29,6 +29,7 @@ supabase/.branches/
 coverage/
 playwright-report/
 test-results/
+.playwright-libs/
 .nyc_output/
 
 # Linting / tooling caches

@@ -10,10 +10,11 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "bash scripts/setup-playwright-libs.sh && playwright test",
     "db:types": "npx supabase gen types typescript --local > src/types/database.ts",
     "db:test:reset": "npx supabase start && npx supabase db reset",
-    "db:create-admin": "npx tsx scripts/create-admin.ts"
+    "db:create-admin": "npx tsx scripts/create-admin.ts",
+    "e2e:libs": "bash scripts/setup-playwright-libs.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

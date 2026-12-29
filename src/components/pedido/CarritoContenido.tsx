@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ShoppingBasket } from "lucide-react";
 
+import { FormPedido } from "@/components/pedido/FormPedido";
 import { ItemCarrito } from "@/components/pedido/ItemCarrito";
+import { PedidoPendiente } from "@/components/pedido/PedidoPendiente";
 import { ResumenCarrito } from "@/components/pedido/ResumenCarrito";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,27 +19,55 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCarrito } from "@/hooks/useCarrito";
+import { useMontado } from "@/hooks/useMontado";
 import {
   calcularTotal,
   type CarritoItem,
 } from "@/lib/carrito";
+import {
+  guardarPedidoPendiente,
+  limpiarPedidoPendiente,
+  obtenerSnapshotPedidoPendiente,
+  obtenerSnapshotServidorPedidoPendiente,
+  parsearPedidoPendiente,
+  suscribirPedidoPendiente,
+} from "@/lib/pedido-pendiente";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import type { CrearPedidoData } from "@/types/pedidos";
+
+interface CarritoContenidoProps {
+  whatsapp: string;
+  zonaEnvio: string;
+}
 
 interface ToastQuitado {
   item: CarritoItem;
   indice: number;
 }
 
-export function CarritoContenido() {
+export function CarritoContenido({
+  whatsapp,
+  zonaEnvio,
+}: CarritoContenidoProps) {
   const {
     hidratado,
     persistente,
     items,
+    idempotencyKey,
     totalUnidades,
     quitar,
     restaurarItem,
     cambiarCantidad,
     vaciar,
   } = useCarrito();
+
+  const montado = useMontado();
+  const crudoPedidoPendiente = useSyncExternalStore(
+    suscribirPedidoPendiente,
+    obtenerSnapshotPedidoPendiente,
+    obtenerSnapshotServidorPedidoPendiente,
+  );
+  const pedidoPendiente = parsearPedidoPendiente(crudoPedidoPendiente);
 
   const [toast, setToast] = useState<ToastQuitado | null>(null);
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
@@ -49,7 +79,14 @@ export function CarritoContenido() {
     return () => window.clearTimeout(temporizador);
   }, [toast]);
 
-  if (!hidratado) {
+  useEffect(() => {
+    if (!hidratado || !montado) return;
+    if (items.length > 0 && crudoPedidoPendiente !== null) {
+      limpiarPedidoPendiente();
+    }
+  }, [hidratado, montado, items.length, crudoPedidoPendiente]);
+
+  if (!hidratado || !montado) {
     return (
       <div
         aria-busy="true"
@@ -60,8 +97,37 @@ export function CarritoContenido() {
     );
   }
 
+  if (items.length === 0 && pedidoPendiente) {
+    return (
+      <PedidoPendiente
+        referencia={pedidoPendiente.referencia}
+        whatsappUrl={pedidoPendiente.whatsappUrl}
+        onVolver={limpiarPedidoPendiente}
+      />
+    );
+  }
+
   const conProductos = items.length > 0;
   const total = calcularTotal(items);
+
+  const manejarExito = (data: CrearPedidoData) => {
+    let whatsappUrl: string | null = null;
+    try {
+      whatsappUrl = buildWhatsAppUrl(whatsapp, data.resumenWhatsApp);
+    } catch {
+      console.error("[pedidos] No se pudo armar el enlace de WhatsApp.");
+    }
+
+    guardarPedidoPendiente({
+      referencia: data.pedido.referencia,
+      whatsappUrl,
+    });
+    vaciar();
+
+    if (whatsappUrl) {
+      window.location.assign(whatsappUrl);
+    }
+  };
 
   const enfocar = (id: string) => {
     window.requestAnimationFrame(() => {
@@ -148,7 +214,7 @@ export function CarritoContenido() {
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           <section
             aria-labelledby="productos-carrito-titulo"
-            className="rounded-[16px] border border-borde-sutil bg-blanco p-5 sm:p-6 lg:col-span-8"
+            className="rounded-[16px] border border-borde-sutil bg-blanco p-5 sm:p-6 lg:col-span-8 lg:col-start-1 lg:row-start-1"
           >
             <h2
               id="productos-carrito-titulo"
@@ -182,10 +248,19 @@ export function CarritoContenido() {
             </div>
           </section>
 
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1">
             <ResumenCarrito
               totalUnidades={totalUnidades}
               total={total}
+            />
+          </div>
+
+          <div className="lg:col-span-8 lg:col-start-1 lg:row-start-2">
+            <FormPedido
+              items={items}
+              idempotencyKey={idempotencyKey}
+              zonaEnvio={zonaEnvio}
+              onExito={manejarExito}
             />
           </div>
         </div>

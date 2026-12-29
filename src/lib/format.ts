@@ -151,6 +151,20 @@ export function hoyEnArgentina(referencia: Date = new Date()): string {
 }
 
 /**
+ * Fecha mínima (`YYYY-MM-DD`) para un pedido: el día siguiente al actual en
+ * `America/Argentina/Buenos_Aires`. Se usa como `min` del input de fecha.
+ */
+export function fechaMinimaPedidoEnArgentina(
+  referencia: Date = new Date(),
+): string {
+  const [year, month, day] = hoyEnArgentina(referencia)
+    .split("-")
+    .map(Number);
+  const siguiente = new Date(Date.UTC(year, month - 1, day + 1));
+  return siguiente.toISOString().slice(0, 10);
+}
+
+/**
  * Indica si `fechaIso` (`YYYY-MM-DD`) es una fecha real estrictamente posterior
  * al día de hoy en `America/Argentina/Buenos_Aires`.
  */

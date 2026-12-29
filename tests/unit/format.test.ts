@@ -4,6 +4,7 @@ import {
   PRECIO_A_CONSULTAR,
   esFechaFuturaEnArgentina,
   esTelefonoArgentinoValido,
+  fechaMinimaPedidoEnArgentina,
   formatearFechaCortaEsAR,
   formatearFechaEsAR,
   formatearPrecioARS,
@@ -57,6 +58,24 @@ describe("format · fechas es-AR", () => {
     // 01:00 UTC del 6 de enero = 22:00 del 5 de enero en Argentina.
     expect(hoyEnArgentina(new Date("2026-01-06T01:00:00Z"))).toBe("2026-01-05");
     expect(hoyEnArgentina(new Date("2026-01-06T15:00:00Z"))).toBe("2026-01-06");
+  });
+
+  it("calcula la fecha mínima de pedido como mañana en Argentina", () => {
+    const referencia = new Date("2026-01-05T15:00:00Z"); // 12:00 ART
+    expect(fechaMinimaPedidoEnArgentina(referencia)).toBe("2026-01-06");
+
+    // 01:00 UTC del 6/1 todavía es 5/1 en Argentina: mañana es el 6/1.
+    expect(
+      fechaMinimaPedidoEnArgentina(new Date("2026-01-06T01:00:00Z")),
+    ).toBe("2026-01-06");
+
+    // Fin de mes y de año.
+    expect(
+      fechaMinimaPedidoEnArgentina(new Date("2026-01-31T15:00:00Z")),
+    ).toBe("2026-02-01");
+    expect(
+      fechaMinimaPedidoEnArgentina(new Date("2026-12-31T15:00:00Z")),
+    ).toBe("2027-01-01");
   });
 
   it("considera futura solo una fecha posterior a hoy en Argentina", () => {

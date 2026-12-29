@@ -49,7 +49,8 @@ export function ResumenCarrito({
           <strong className="font-semibold text-chocolate">
             Abrir WhatsApp no confirma tu pedido.
           </strong>{" "}
-          El pedido queda pendiente hasta que lo confirmemos.
+          Lo revisamos y te respondemos para confirmar disponibilidad, total y
+          entrega.
         </p>
       </div>
     </aside>

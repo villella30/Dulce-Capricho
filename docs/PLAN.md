@@ -254,11 +254,20 @@
   - Integración (`tests/integration/crear-pedido.test.ts`): snapshot de precios/nombres desde BD, teléfono normalizado, `ip_hash` persistido de 64 hex sin IP en claro, idempotencia con resumen del pedido original, honeypot genérico sin fila ni revalidación, `CONFLICT` por producto no disponible, `NOT_FOUND` por inexistente/inactivo, `VALIDATION_ERROR` con detalles y sin consumir rate limit, `RATE_LIMITED` al 6.º intento sin insertar fila, `INTERNAL_ERROR` controlado si falta `IP_HASH_SALT`, y `revalidatePath('/admin')` en éxito. Fixtures y filas de `orders`/`rate_limits` con cleanup.
   - Validación final: `npm run lint` OK, `npm run typecheck` OK, `npm test` 10 archivos / 136 tests en verde, `npm run build` OK. E2E Playwright sigue pendiente por `libnspr4.so` en este WSL (no aplica al alcance de 6.3c).
 
-### [ ] 6.4 Formulario + resumen WhatsApp → **Hito M3**
+### [x] 6.4 Formulario + resumen WhatsApp → **Hito M3**
 - **Objetivo:** datos del cliente, fecha deseada, fulfilment (envío/retiro, opcional), observaciones, aviso de privacidad breve (qué datos se guardan y para qué); al enviar: redirigir a `wa.me` con resumen URL-encoded; pedido queda `pendiente` y el copy aclara que abrir WhatsApp **no** confirma.
 - **Archivos:** `src/components/pedido/FormPedido.tsx`, `tests/e2e/pedido.spec.ts`.
 - **Depende de:** 5.4, 6.3c
 - **Criterio:** E2E Playwright: catálogo → carrito → submit → URL wa.me correcta y fila `pendiente` en BD → **E2E #2**.
+- **Resultado (ejecutado):**
+  - `src/lib/form-pedido.ts` concentra validación cliente (nombre, teléfono, email opcional, fecha mínima mañana en `America/Argentina/Buenos_Aires`, entrega opcional, observaciones ≤1000) y mapeo de errores del servidor a mensajes por campo.
+  - `FormPedido` con todos los campos, errores inline, foco accesible en el primer error, resumen de error general, honeypot invisible, contador de observaciones y estado de carga; el botón “Enviar pedido por WhatsApp” no confirma el pedido y el aviso es explícito.
+  - Integración en `CarritoContenido`/`ResumenCarrito`: formulario debajo del resumen en mobile y columna izquierda en desktop, entrega sin preseleccionar con botón “Quitar selección”, resumen de WhatsApp URL-encoded, guardado de referencia/URL en `sessionStorage`, vaciado del carrito y navegación en la misma pestaña a `wa.me`; fallback visual `PedidoPendiente` si la navegación no ocurre.
+  - `src/lib/pedido-pendiente.ts` con store sobre `sessionStorage`, fallback en memoria y parseo defensivo; `src/hooks/useMontado.ts` evita parpadeos de hidratación.
+  - Playwright local desbloqueado: `scripts/setup-playwright-libs.sh` descarga/extrae `libnspr4`, `libnss3` y `libasound2t64` en `.playwright-libs/lib` (ignorado por git), `playwright.config.ts` inyecta `LD_LIBRARY_PATH` y `npm run test:e2e` ejecuta el setup.
+  - E2E #2 (`tests/e2e/pedido.spec.ts` + helper Supabase local): catálogo → agregar “Tarta frutal” → carrito → completar formulario → interceptar `wa.me` → validar URL/número/resumen → consultar con service role la fila `orders` (`pendiente`, datos del cliente, fecha, retiro, observaciones, total, idempotency key) y `order_items` (snapshot nombre/precio/cantidad) → limpiar pedido y `rate_limits`.
+  - Smoke existente corregido: `describe` anidado inválido extraído, label “Tartas frutales” y chequeo case-insensitive de `robots.txt`.
+  - Validación final: `npm run lint` OK, `npm run typecheck` OK, `npm test` 11 archivos / 148 tests en verde, `npm run build` OK, `npm run test:e2e` 6/6 tests en verde (Chromium local).
 
 ## Fase 7 — Panel de administración
 
