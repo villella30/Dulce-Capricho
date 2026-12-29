@@ -37,5 +37,55 @@ test.describe("Home — smoke", () => {
     expect(erroresPagina).toEqual([]);
     expect(erroresConsola).toEqual([]);
   });
+
+  test("navega por todas las secciones desde el footer", async ({ page }) => {
+    await page.goto("/");
+
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toBeVisible();
+
+    const footerNav = footer.getByRole("navigation", {
+      name: "Navegación de pie",
+    });
+    const destinos = [
+      { nombre: "Inicio", ruta: "/" },
+      { nombre: "Catálogo", ruta: "/catalogo" },
+      { nombre: "Personalizadas", ruta: "/personalizadas" },
+      { nombre: "Nosotros", ruta: "/nosotros" },
+      { nombre: "Contacto", ruta: "/contacto" },
+    ];
+
+    for (const destino of destinos) {
+      await page.goto("/");
+      await footerNav.getByRole("link", { name: destino.nombre }).click();
+      await expect(page).toHaveURL(new RegExp(`${destino.ruta}$`));
+      await expect(page.getByRole("contentinfo")).toBeVisible();
+    }
+  });
+
+  test("muestra la página 404 en español", async ({ page }) => {
+    const respuesta = await page.goto("/ruta-que-no-existe");
+
+    expect(respuesta?.status()).toBe(404);
+    await expect(
+      page.getByRole("heading", {
+        name: "Esta página no existe",
+        level: 1,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Volver al inicio" }),
+    ).toBeVisible();
+  });
+
+  test("expone sitemap y robots", async ({ page }) => {
+    const sitemap = await page.request.get("/sitemap.xml");
+    expect(sitemap.status()).toBe(200);
+    expect(await sitemap.text()).toContain("/catalogo");
+
+    const robots = await page.request.get("/robots.txt");
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain("User-agent:");
+  });
 });
 

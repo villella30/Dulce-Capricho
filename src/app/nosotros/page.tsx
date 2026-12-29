@@ -4,9 +4,12 @@ import { Nosotros } from "@/components/home/Nosotros";
 import { getDefaultContent } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Nosotros | Dulce Capricho",
+  title: "Nosotros",
   description:
     "Conocé Dulce Capricho, un emprendimiento de tortas caseras y pastelería.",
+  alternates: {
+    canonical: "/nosotros",
+  },
 };
 
 export default function NosotrosPage() {

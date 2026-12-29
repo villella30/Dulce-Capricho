@@ -124,18 +124,23 @@ export function Carousel({ slides }: CarouselProps) {
       onPointerDown={() => setPaused(true)}
       className="w-full min-w-0"
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-fondo-banda lg:rounded-xl lg:pespunte lg:border-none">
+      <div className="absolute -inset-3 -rotate-[1deg] rounded-[24px] bg-rosa-pastel/70 sm:-inset-4" aria-hidden="true" />
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] border border-borde-sutil bg-fondo-banda sm:aspect-[5/4] lg:aspect-[7/6]">
         {esPlaceholder ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center">
+          <div
+            role="img"
+            aria-label="Fotos pendientes de confirmar"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-6 text-center"
+          >
             <Image
               src="/brand/LogoDC.jpeg"
               alt="Dulce Capricho"
               width={180}
               height={180}
-              className="h-auto w-[min(180px,55%)] object-contain"
+              className="h-auto w-[min(170px,48%)] object-contain"
               priority
             />
-            <span className="rounded-sm border border-borde-control bg-fondo-base px-3 py-2 text-caption text-texto-cuerpo">
+            <span className="rounded-sm border border-borde-sutil bg-fondo-base px-3 py-2 text-caption text-texto-cuerpo">
               Fotos pendientes de confirmar
             </span>
           </div>
@@ -197,6 +202,7 @@ export function Carousel({ slides }: CarouselProps) {
               type="button"
               variant="outline"
               size="icon"
+              className="rounded-[10px]"
               aria-label="Foto anterior"
               onClick={() => navegar(activeIndex - 1)}
             >
@@ -206,6 +212,7 @@ export function Carousel({ slides }: CarouselProps) {
               type="button"
               variant="outline"
               size="icon"
+              className="rounded-[10px]"
               aria-label="Foto siguiente"
               onClick={() => navegar(activeIndex + 1)}
             >
@@ -216,6 +223,7 @@ export function Carousel({ slides }: CarouselProps) {
                 type="button"
                 variant="outline"
                 size="icon"
+                className="rounded-[10px]"
                 aria-label={paused ? "Reanudar carrusel" : "Pausar carrusel"}
                 aria-pressed={paused}
                 onClick={() => setPaused((current) => !current)}

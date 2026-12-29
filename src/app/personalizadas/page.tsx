@@ -4,9 +4,12 @@ import { Personalizadas } from "@/components/home/Personalizadas";
 import { getDefaultContent } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Tortas personalizadas | Dulce Capricho",
+  title: "Tortas personalizadas",
   description:
     "Consultá por tortas personalizadas con sabores y tamaños a medida.",
+  alternates: {
+    canonical: "/personalizadas",
+  },
 };
 
 export default function PersonalizadasPage() {

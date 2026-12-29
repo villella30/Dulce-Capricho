@@ -1,6 +1,3 @@
-import { Camera, MessageCircle, Package } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
 import { esPlaceholderPendiente } from "@/lib/content";
 import {
   buildWhatsAppUrl,
@@ -33,10 +30,10 @@ export function Contacto({
   return (
     <section
       aria-labelledby="contacto-titulo"
-      className="bg-superficie-base py-12 md:py-16"
+      className="border-t border-borde-sutil bg-superficie-base py-16 md:py-24 lg:py-28"
     >
       <div className="contenedor">
-        <header className="max-w-2xl">
+        <header className="mx-auto max-w-2xl text-center">
           <Heading
             id="contacto-titulo"
             className={
@@ -48,86 +45,66 @@ export function Contacto({
             Contacto
           </Heading>
           {textoPendiente && (
-            <span className="mt-4 inline-flex rounded-sm bg-rosa-pastel px-3 py-1.5 text-caption text-tinta">
+            <span className="mt-5 block text-caption text-placeholder-texto">
               Pendiente de confirmar
             </span>
           )}
-          <p className="mt-4 max-w-[42rem] text-lead text-texto-cuerpo">
+          <p
+            className={
+              textoPendiente
+                ? "mt-3 max-w-[42rem] text-lead text-texto-cuerpo"
+                : "mt-5 max-w-[42rem] text-lead text-texto-cuerpo"
+            }
+          >
             {textoPendiente
               ? "Escribinos y te respondemos por WhatsApp."
               : texto}
           </p>
         </header>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Escribir por WhatsApp al ${whatsapp}, abre una pestaña nueva`}
-            className="focus-marca flex min-h-[220px] flex-col rounded-lg border border-borde-sutil bg-superficie-base p-6 transition-[background-color,border-color] hover:border-borde-control hover:bg-fondo-base"
-          >
-            <span className="flex size-11 items-center justify-center rounded-full bg-rosa-pastel">
-              <MessageCircle
-                aria-hidden="true"
-                className="size-5 text-chocolate"
-              />
-            </span>
-            <h3 className="mt-5 text-h4">WhatsApp</h3>
-            <p className="mt-2 text-body text-tinta">{whatsapp}</p>
-            <span className="mt-auto pt-5 text-label text-chocolate underline underline-offset-4">
+        <div className="mt-10 grid gap-5 md:grid-cols-3 lg:mt-12">
+          <article className="rounded-[20px] border border-borde-sutil bg-crema p-7 text-center">
+            <h3 className="text-h4 text-texto-titulos">WhatsApp</h3>
+            <p className="mt-3 break-words text-body text-tinta">{whatsapp}</p>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Escribir por WhatsApp al ${whatsapp}, abre una pestaña nueva`}
+              className="focus-marca mt-5 inline-block text-label text-chocolate underline underline-offset-4"
+            >
               Escribinos
-            </span>
-          </a>
+            </a>
+          </article>
 
-          <a
-            href={instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Ver ${instagram} en Instagram, abre una pestaña nueva`}
-            className="focus-marca flex min-h-[220px] flex-col rounded-lg border border-borde-sutil bg-superficie-base p-6 transition-[background-color,border-color] hover:border-borde-control hover:bg-fondo-base"
-          >
-            <span className="flex size-11 items-center justify-center rounded-full bg-rosa-pastel">
-              <Camera
-                aria-hidden="true"
-                className="size-5 text-chocolate"
-              />
-            </span>
-            <h3 className="mt-5 text-h4">Instagram</h3>
-            <p className="mt-2 break-words text-body text-tinta">
+          <article className="rounded-[20px] border border-borde-sutil bg-crema p-7 text-center">
+            <h3 className="text-h4 text-texto-titulos">Instagram</h3>
+            <p className="mt-3 break-words text-body text-tinta">
               {instagram}
             </p>
-            <span className="mt-auto pt-5 text-label text-chocolate underline underline-offset-4">
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Ver ${instagram} en Instagram, abre una pestaña nueva`}
+              className="focus-marca mt-5 inline-block text-label text-chocolate underline underline-offset-4"
+            >
               Ver perfil
-            </span>
-          </a>
+            </a>
+          </article>
 
-          <article className="flex min-h-[220px] flex-col rounded-lg border border-borde-sutil bg-superficie-base p-6 md:col-span-2 lg:col-span-1">
-            <span className="flex size-11 items-center justify-center rounded-full bg-rosa-pastel">
-              <Package
-                aria-hidden="true"
-                className="size-5 text-chocolate"
-              />
-            </span>
-            <h3 className="mt-5 text-h4">Envíos y retiro</h3>
-            <p className="mt-2 text-body text-tinta">
-              Envíos en {zonaEnvio}.
-            </p>
-            <p className="mt-1 text-body text-tinta">
-              También podés retirar tu pedido.
-            </p>
-            <p className="mt-3 text-body-sm text-texto-secundario">
-              Coordinamos el retiro por WhatsApp.
-            </p>
-            <Button asChild variant="outline" size="sm" className="mt-auto w-full">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Consultar entrega
-              </a>
-            </Button>
+          <article className="rounded-[20px] border border-borde-sutil bg-crema p-7 text-center">
+            <h3 className="text-h4 text-texto-titulos">Envíos y retiro</h3>
+            <dl className="mt-3 grid gap-3 text-body text-tinta">
+              <div>
+                <dt className="text-caption text-texto-secundario">Zona</dt>
+                <dd>{zonaEnvio}</dd>
+              </div>
+              <div>
+                <dt className="text-caption text-texto-secundario">Retiro</dt>
+                <dd>Disponible; coordinamos por WhatsApp.</dd>
+              </div>
+            </dl>
           </article>
         </div>
       </div>

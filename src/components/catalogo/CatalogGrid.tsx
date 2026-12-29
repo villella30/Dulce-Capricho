@@ -122,7 +122,7 @@ export function CatalogGrid({
       </p>
 
       {visibleProducts.length === 0 ? (
-        <div className="mt-8 flex min-h-[280px] flex-col items-center justify-center rounded-lg border border-borde-sutil py-10 text-center">
+        <div className="mt-8 flex min-h-[280px] flex-col items-center justify-center border-y border-borde-sutil py-10 text-center">
           <h2 className="text-h3">Todavía no hay productos en esta categoría</h2>
           <p className="mt-3 max-w-md text-body-sm text-texto-cuerpo">
             Probá con otra categoría o escribinos por WhatsApp.
@@ -139,11 +139,12 @@ export function CatalogGrid({
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
           {visibleProducts.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
+              whatsapp={whatsapp}
               categoryName={
                 categories.find((category) => category.id === product.category_id)
                   ?.name

@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { Ban, Check, ChevronDown, ChevronUp, Clock3, CakeSlice } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, CakeSlice } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { formatearPrecioARS } from "@/lib/format";
 import { PRODUCT_AVAILABILITY_LABELS, type ProductAvailability } from "@/lib/constants";
+import { buildWhatsAppUrl, construirMensajeConsultaGeneral } from "@/lib/whatsapp";
 
 export interface CatalogProduct {
   id: string;
@@ -25,28 +26,25 @@ interface ProductCardProps {
   product: CatalogProduct;
   categoryName?: string;
   onAdded: (name: string) => void;
+  whatsapp: string;
 }
 
 function AvailabilityBadge({ availability }: { availability: ProductAvailability }) {
-  const icon =
-    availability === "disponible" ? (
-      <Check aria-hidden="true" className="size-3.5" />
-    ) : availability === "a_pedido" ? (
-      <Clock3 aria-hidden="true" className="size-3.5" />
-    ) : (
-      <Ban aria-hidden="true" className="size-3.5" />
-    );
-
   const styles =
     availability === "disponible"
-      ? "border-borde-control bg-fondo-base text-tinta"
+      ? "border-borde-control bg-crema text-tinta"
       : availability === "a_pedido"
-        ? "border-transparent bg-rosa-pastel text-tinta"
-        : "border-dashed border-tinta/65 bg-blanco text-tinta";
+        ? "border-borde-control bg-crema text-tinta"
+        : "border-dashed border-tinta/65 bg-crema text-tinta";
 
   return (
     <span className={`inline-flex h-7 items-center gap-1.5 rounded-sm border px-2 text-caption ${styles}`}>
-      {icon}
+      <span
+        aria-hidden="true"
+        className={availability === "no_disponible"
+          ? "size-1.5 rounded-full border border-tinta bg-transparent"
+          : "size-1.5 rounded-full bg-rosa-frutilla"}
+      />
       {PRODUCT_AVAILABILITY_LABELS[availability]}
     </span>
   );
@@ -56,11 +54,16 @@ export function ProductCard({
   product,
   categoryName,
   onAdded,
+  whatsapp,
 }: ProductCardProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [added, setAdded] = useState(false);
   const hasDetails = Boolean(product.sizes || product.ingredients || product.allergens);
   const unavailable = product.availability === "no_disponible";
+  const whatsappUrl = buildWhatsAppUrl(
+    whatsapp,
+    construirMensajeConsultaGeneral(),
+  );
 
   const addToCart = () => {
     setAdded(true);
@@ -71,9 +74,9 @@ export function ProductCard({
   return (
     <article
       aria-labelledby={`producto-${product.id}`}
-      className="group flex min-w-0 gap-4 border-b border-borde-sutil pb-5 sm:flex-col sm:border-b-0 sm:pb-0"
+      className="group flex min-w-0 flex-col rounded-[18px] border border-borde-sutil bg-blanco p-3 pb-5"
     >
-      <div className="relative aspect-[4/5] w-[36%] shrink-0 overflow-hidden rounded-lg bg-rosa-pastel sm:w-full">
+      <div className="card-img-wrap relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[12px] bg-rosa-pastel">
         {product.image_url ? (
           <Image
             src={product.image_url}
@@ -96,15 +99,15 @@ export function ProductCard({
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col sm:pt-4">
+      <div className="flex min-w-0 flex-1 flex-col sm:pt-5">
         {categoryName && (
-          <p className="sr-only sm:not-sr-only sm:mb-1 sm:text-caption sm:text-chocolate">
+          <p className="mb-1 text-caption uppercase tracking-[0.08em] text-texto-secundario">
             {categoryName}
           </p>
         )}
         <h2
           id={`producto-${product.id}`}
-          className="line-clamp-2 text-h4 transition-[text-decoration-color] decoration-rosa-frutilla underline-offset-4 group-hover:underline"
+          className="line-clamp-2 text-h4"
         >
           {product.name}
         </h2>
@@ -171,6 +174,16 @@ export function ProductCard({
               )
               : "Agregar al carrito"}
         </Button>
+        {!unavailable && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-marca mt-2 inline-flex h-11 items-center justify-center rounded-sm text-label text-chocolate underline underline-offset-4"
+          >
+            Consultar por WhatsApp
+          </a>
+        )}
       </div>
     </article>
   );

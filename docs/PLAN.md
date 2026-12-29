@@ -182,13 +182,13 @@
 - **Depende de:** 5.5
 - **Criterio:** solo datos confirmados visibles; links externos accesibles (`rel`, foco); ningún dato de contacto hardcodeado.
 
-### [ ] 5.7 Footer
+### [x] 5.7 Footer
 - **Objetivo:** información general y redes, cierre de la sección de navegación.
 - **Archivos:** `src/components/layout/Footer.tsx`.
 - **Depende de:** 5.6
 - **Criterio:** todas las secciones del orden fijo implementadas; smoke E2E de navegación completa.
 
-### [ ] 5.8 Errores y SEO básico
+### [x] 5.8 Errores y SEO básico
 - **Objetivo:** `error.tsx`, `not-found.tsx` en español; metadata por página (incluye `icons`/favicon, integrado cuando los assets de `datos-comerciales.md` §5 estén confirmados — hoy `PENDIENTE`), `sitemap.ts`, `robots.ts`.
 - **Archivos:** `src/app/{error,not-found,sitemap,robots}.*`, metadata en cada `page.tsx`.
 - **Depende de:** 5.7
