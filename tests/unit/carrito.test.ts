@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   CARRITO_STORAGE_KEY,
   agregarItem,
+  calcularSubtotalItem,
   calcularTotal,
   cambiarCantidad,
   contarUnidades,
@@ -12,6 +13,7 @@ import {
   guardarCarrito,
   leerCarrito,
   quitarItem,
+  restaurarItem,
   serializarCarrito,
   vaciarCarrito,
   type AlmacenamientoCarrito,
@@ -270,6 +272,42 @@ describe("carrito · operaciones", () => {
     expect(vaciado.items).toEqual([]);
     expect(vaciado.idempotencyKey).not.toBe(key);
     expect(vaciado.idempotencyKey).toMatch(UUID_V4);
+  });
+
+  it("calcula el subtotal de una línea (null si el precio es a consultar)", () => {
+    expect(calcularSubtotalItem(item({ precio: 10000, cantidad: 3 }))).toBe(
+      30000,
+    );
+    expect(calcularSubtotalItem(item({ precio: 1500.5, cantidad: 2 }))).toBe(
+      3001,
+    );
+    expect(calcularSubtotalItem(item({ precio: null, cantidad: 2 }))).toBeNull();
+  });
+
+  it("restaura un ítem quitado en su posición original sin duplicar", () => {
+    const key = generarIdempotencyKey();
+    const a = item({ productoId: "a", nombre: "A" });
+    const b = item({ productoId: "b", nombre: "B" });
+    const c = item({ productoId: "c", nombre: "C" });
+    const base = estadoCon([a, c], key);
+
+    const restaurado = restaurarItem(base, b, 1);
+    expect(restaurado.items.map((i) => i.productoId)).toEqual(["a", "b", "c"]);
+    expect(restaurado.idempotencyKey).toBe(key);
+
+    const conExistente = restaurarItem(
+      estadoCon([item({ productoId: "a", cantidad: 2 })]),
+      item({ productoId: "a", cantidad: 3 }),
+    );
+    expect(conExistente.items).toHaveLength(1);
+    expect(conExistente.items[0].cantidad).toBe(5);
+
+    const tope = estadoCon(
+      Array.from({ length: 20 }, (_, i) =>
+        item({ productoId: `prod-${i}`, nombre: `P${i}` }),
+      ),
+    );
+    expect(restaurarItem(tope, item({ productoId: "nuevo" }))).toBe(tope);
   });
 
   it("cuenta unidades y calcula el total (null si algún precio es a consultar)", () => {

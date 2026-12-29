@@ -208,11 +208,16 @@
   - `ProductCard` conectado al carrito real; `CatalogGrid` anuncia éxito por `aria-live` y muestra el mensaje de límite de 20 líneas; header con badge de unidades (oculto antes de hidratar y en 0, tope visual “99+”, `aria-label` dinámico y pulso desactivado con `prefers-reduced-motion`).
   - Validación: `npm run lint` OK, `npm run typecheck` OK, `npm test` 8 archivos / 105 tests en verde (incluye `tests/unit/carrito.test.ts`), `npm run build` OK. Playwright E2E bloqueado en este WSL por librerías faltantes (`libnspr4.so`, limitación conocida de 3.3), por lo que la verificación manual en navegador queda pendiente en un entorno con Chromium funcional.
 
-### [ ] 6.2 Página /carrito
+### [x] 6.2 Página /carrito
 - **Objetivo:** lista de ítems, cantidades (1–999), total (o "a confirmar" si algún precio es `NULL`), vaciar carrito.
 - **Archivos:** `src/app/carrito/page.tsx`, `src/components/pedido/ItemCarrito.tsx`.
 - **Depende de:** 6.1
 - **Criterio:** producto "consultar" muestra total "a confirmar" (regla 9); cantidades 1–999; máximo 20 líneas.
+- **Resultado (ejecutado):**
+  - Dominio ampliado en `src/lib/carrito.ts` con `calcularSubtotalItem` (null si el precio es a consultar) y `restaurarItem` (inserción en la posición original, suma sobre ítem existente con tope 999 y respeto del límite de 20 líneas), expuesto en `useCarrito`/`CarritoProvider`.
+  - Ruta `/carrito` (Server Component con metadata, canonical y H1) y componentes client `CarritoContenido`, `ItemCarrito` y `ResumenCarrito`: estado vacío con CTA a `/catalogo`, skeleton estático durante la hidratación, lista con foto/nombre/precio unitario/subtotal, control de cantidad accesible (1–999), quitar con toast “Deshacer” (5 s) que restaura el ítem en su posición, diálogo de confirmación para vaciar con foco inicial en Cancelar, total en vivo y resumen con aviso de que abrir WhatsApp no confirma el pedido y envío a coordinar.
+  - Se omitieron a propósito formulario, envío y Server Action (corresponden a 6.3/6.4). Tests nuevos de subtotal y restauración.
+  - Validación: `npm run lint` OK, `npm run typecheck` OK, `npm test` 8 archivos / 107 tests en verde, `npm run build` OK (ruta `/carrito` estática). Verificación manual/E2E en navegador pendiente por `libnspr4.so` faltante en este WSL.
 
 ### [ ] 6.3a Server Action `crearPedido` + RPC `create_order`
 - **Objetivo:** Zod según `CONTRATO_ACCIONES.md` §3 y §4, honeypot (rechazo con `VALIDATION_ERROR` genérica, sin `details` ni nombre del campo), normalización de teléfono, cálculo de `ip_hash`, llamada a `create_order` (con service role), mapeo de errores (`VALIDATION_ERROR`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`) y `revalidatePath`.

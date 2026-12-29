@@ -19,6 +19,7 @@ export interface ContextoCarrito {
     cantidad?: number,
   ) => ResultadoAgregar;
   quitar: (productoId: string) => void;
+  restaurarItem: (item: CarritoItem, indice?: number) => void;
   cambiarCantidad: (productoId: string, cantidad: number) => void;
   vaciar: () => void;
 }

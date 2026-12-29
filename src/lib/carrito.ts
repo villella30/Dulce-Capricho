@@ -349,6 +349,49 @@ export function vaciarCarrito(): EstadoCarrito {
   return { items: [], idempotencyKey: generarIdempotencyKey() };
 }
 
+export function restaurarItem(
+  estado: EstadoCarrito,
+  item: CarritoItem,
+  indice?: number,
+): EstadoCarrito {
+  const cantidad = normalizarCantidad(item.cantidad);
+  if (cantidad === null) return estado;
+
+  const existente = estado.items.find(
+    (actual) => actual.productoId === item.productoId,
+  );
+  if (existente) {
+    const cantidadNueva = Math.min(
+      MAX_ORDER_QUANTITY,
+      existente.cantidad + cantidad,
+    );
+    return {
+      ...estado,
+      items: estado.items.map((actual) =>
+        actual.productoId === item.productoId
+          ? { ...actual, cantidad: cantidadNueva }
+          : actual,
+      ),
+    };
+  }
+
+  if (estado.items.length >= MAX_ORDER_LINES) return estado;
+
+  const items = [...estado.items];
+  const posicion =
+    indice === undefined || !Number.isFinite(indice)
+      ? items.length
+      : Math.min(Math.max(0, Math.trunc(indice)), items.length);
+  items.splice(posicion, 0, { ...item, cantidad });
+
+  return { ...estado, items };
+}
+
+export function calcularSubtotalItem(item: CarritoItem): number | null {
+  if (item.precio === null) return null;
+  return Math.round(item.precio * item.cantidad * 100) / 100;
+}
+
 export function contarUnidades(items: readonly CarritoItem[]): number {
   return items.reduce((total, item) => total + item.cantidad, 0);
 }

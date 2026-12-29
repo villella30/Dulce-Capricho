@@ -18,6 +18,7 @@ import {
   leerCarrito,
   obtenerStorageLocal,
   quitarItem as quitarItemDeEstado,
+  restaurarItem as restaurarItemEnEstado,
   vaciarCarrito as vaciarEstado,
   type AlmacenamientoCarrito,
   type CarritoItem,
@@ -41,6 +42,7 @@ interface CarritoStore {
     cantidad?: number,
   ) => ResultadoAgregar;
   quitar: (productoId: string) => void;
+  restaurarItem: (item: CarritoItem, indice?: number) => void;
   cambiarCantidad: (productoId: string, cantidad: number) => void;
   vaciar: () => void;
 }
@@ -151,6 +153,13 @@ function crearCarritoStore(): CarritoStore {
     aplicarEstado(siguiente);
   };
 
+  const restaurarItem = (item: CarritoItem, indice?: number) => {
+    const actual = obtenerSnapshot();
+    const siguiente = restaurarItemEnEstado(actual.estado, item, indice);
+    if (siguiente === actual.estado) return;
+    aplicarEstado(siguiente);
+  };
+
   const cambiarCantidad = (productoId: string, cantidad: number) => {
     const actual = obtenerSnapshot();
     const siguiente = cambiarCantidadEnEstado(
@@ -172,6 +181,7 @@ function crearCarritoStore(): CarritoStore {
     obtenerSnapshotServidor: () => snapshotServidor,
     agregar,
     quitar,
+    restaurarItem,
     cambiarCantidad,
     vaciar,
   };
@@ -194,6 +204,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
       totalUnidades: contarUnidades(snapshot.estado.items),
       agregar: store.agregar,
       quitar: store.quitar,
+      restaurarItem: store.restaurarItem,
       cambiarCantidad: store.cambiarCantidad,
       vaciar: store.vaciar,
     }),
