@@ -18,14 +18,12 @@ export function Hero({ title, slides }: HeroProps) {
       <div className="contenedor">
       <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
         <div className="max-w-[35rem] lg:col-span-6">
-          <p className="mb-5 inline-flex items-center rounded-full border border-borde-sutil bg-rosa-pastel/45 px-4 py-2 font-heading text-sm italic text-chocolate">
-            Pastelería artesanal
-          </p>
+
           <h1 className="max-w-[11ch] text-display text-texto-titulos">
             {title}
           </h1>
           <p className="mt-6 max-w-[34rem] text-lead text-texto-cuerpo">
-            Tortas caseras, clásicas y personalizadas para tus celebraciones.
+            Acompañá tus lindos momentos con alguna de nuestras delicias
           </p>
           <div className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Button asChild size="lg" className="w-full sm:w-auto">

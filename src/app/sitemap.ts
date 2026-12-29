@@ -8,7 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/catalogo",
     "/personalizadas",
-    "/nosotros",
     "/contacto",
   ];
 

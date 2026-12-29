@@ -308,6 +308,20 @@
   }
 }
 
+.carrito-badge-pulso {
+  animation: carrito-pulso 180ms ease-out;
+}
+
+@keyframes carrito-pulso {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
 /* ── Respeto global por movimiento reducido ── */
 @media (prefers-reduced-motion: reduce) {
   *,

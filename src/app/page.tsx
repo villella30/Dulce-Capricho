@@ -7,7 +7,6 @@ import { CatalogGrid } from "@/components/catalogo/CatalogGrid";
 import type { CatalogProduct } from "@/components/catalogo/ProductCard";
 import { Personalizadas } from "@/components/home/Personalizadas";
 import { Contacto } from "@/components/home/Contacto";
-import { Nosotros } from "@/components/home/Nosotros";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
@@ -43,7 +42,7 @@ export default async function Home() {
         <div className="contenedor">
           <Reveal>
             <header className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
-              <p className="font-heading text-lg italic text-chocolate/75">Nuestra carta artesanal</p>
+              <p className="font-heading text-lg italic text-chocolate/75">Nuestro menú</p>
               <h2 id="catalogo-inicio" className="mt-1 text-h2 text-texto-titulos">Catálogo de tortas</h2>
               <p className="mt-3 text-body text-texto-cuerpo">Elegí tus favoritas y coordiná tu pedido por WhatsApp.</p>
             </header>
@@ -61,10 +60,7 @@ export default async function Home() {
         </div>
       </section>
       <Reveal><Personalizadas whatsapp={content["contact.whatsapp"]} /></Reveal>
-      <Reveal><Nosotros
-        title={content["nosotros.title"]}
-        body={content["nosotros.body"]}
-      /></Reveal>
+      
       <Reveal><Contacto
         whatsapp={content["contact.whatsapp"]}
         instagram={content["contact.instagram"]}

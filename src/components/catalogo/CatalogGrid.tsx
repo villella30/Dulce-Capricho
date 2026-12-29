@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CategoryFilters } from "@/components/catalogo/CategoryFilters";
 import { ProductCard, type CatalogProduct } from "@/components/catalogo/ProductCard";
 import { Reveal } from "@/components/ui/Reveal";
+import { MAX_ORDER_LINES } from "@/lib/constants";
 import { buildWhatsAppUrl, construirMensajeConsultaGeneral } from "@/lib/whatsapp";
 
 interface Category {
@@ -37,6 +38,7 @@ export function CatalogGrid({
   const router = useRouter();
   const [activeSlug, setActiveSlug] = useState(initialCategory);
   const [announcement, setAnnouncement] = useState("");
+  const [limiteAlcanzado, setLimiteAlcanzado] = useState(false);
 
   const visibleProducts = useMemo(
     () =>
@@ -122,6 +124,16 @@ export function CatalogGrid({
         {announcement}
       </p>
 
+      {limiteAlcanzado && (
+        <p
+          role="status"
+          className="mt-4 rounded-sm border border-borde-control bg-superficie-suave px-4 py-3 text-body-sm text-tinta"
+        >
+          Llegaste al máximo de {MAX_ORDER_LINES} productos distintos en un
+          pedido. Escribinos por WhatsApp si necesitás algo más grande.
+        </p>
+      )}
+
       {visibleProducts.length === 0 ? (
         <div className="mt-8 flex min-h-[280px] flex-col items-center justify-center border-y border-borde-sutil py-10 text-center">
           <h2 className="text-h3">Todavía no hay productos en esta categoría</h2>
@@ -154,9 +166,11 @@ export function CatalogGrid({
                   categories.find((category) => category.id === product.category_id)
                     ?.name
                 }
-                onAdded={(name) =>
-                  setAnnouncement(`Agregaste 1 unidad de ${name} al carrito.`)
-                }
+                onAdded={(name) => {
+                  setLimiteAlcanzado(false);
+                  setAnnouncement(`Agregaste 1 unidad de ${name} al carrito.`);
+                }}
+                onLimit={() => setLimiteAlcanzado(true)}
               />
             </Reveal>
           ))}

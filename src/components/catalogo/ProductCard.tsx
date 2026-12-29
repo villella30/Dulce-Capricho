@@ -5,6 +5,7 @@ import { Check, ChevronDown, ChevronUp, CakeSlice } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useCarrito } from "@/hooks/useCarrito";
 import { formatearPrecioARS } from "@/lib/format";
 import { PRODUCT_AVAILABILITY_LABELS, type ProductAvailability } from "@/lib/constants";
 import { buildWhatsAppUrl, construirMensajeConsultaGeneral } from "@/lib/whatsapp";
@@ -26,6 +27,7 @@ interface ProductCardProps {
   product: CatalogProduct;
   categoryName?: string;
   onAdded: (name: string) => void;
+  onLimit: () => void;
   whatsapp: string;
 }
 
@@ -54,8 +56,10 @@ export function ProductCard({
   product,
   categoryName,
   onAdded,
+  onLimit,
   whatsapp,
 }: ProductCardProps) {
+  const { agregar } = useCarrito();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [added, setAdded] = useState(false);
   const hasDetails = Boolean(product.sizes || product.ingredients || product.allergens);
@@ -66,6 +70,18 @@ export function ProductCard({
   );
 
   const addToCart = () => {
+    const resultado = agregar({
+      id: product.id,
+      nombre: product.name,
+      precio: product.price,
+      imagenUrl: product.image_url,
+    });
+
+    if (!resultado.ok) {
+      onLimit();
+      return;
+    }
+
     setAdded(true);
     onAdded(product.name);
     window.setTimeout(() => setAdded(false), 2000);

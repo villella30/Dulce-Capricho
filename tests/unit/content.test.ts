@@ -22,19 +22,17 @@ import {
 } from "@/lib/content";
 
 describe("content · registro de claves y defaults", () => {
-  it("registra las nueve claves del contrato", () => {
+  it("registra las siete claves del contrato", () => {
     expect(SITE_CONTENT_KEYS).toEqual([
       "contact.whatsapp",
       "contact.instagram",
       "contact.zona_envio",
       "hero.title",
       "hero.slides",
-      "nosotros.title",
-      "nosotros.body",
       "contacto.texto",
       "footer.texto",
     ]);
-    expect(Object.keys(SITE_CONTENT_DEFINITIONS)).toHaveLength(9);
+    expect(Object.keys(SITE_CONTENT_DEFINITIONS)).toHaveLength(7);
   });
 
   it("reconoce claves conocidas y rechaza desconocidas", () => {
@@ -57,8 +55,6 @@ describe("content · registro de claves y defaults", () => {
 
   it("marca los textos sin confirmar con [PENDIENTE]", () => {
     for (const clave of [
-      "nosotros.title",
-      "nosotros.body",
       "contacto.texto",
       "footer.texto",
     ] as const) {
@@ -114,8 +110,6 @@ describe("content · validación por clave", () => {
   it("acepta texto dentro del límite y rechaza si lo excede", () => {
     const clavesDeTexto = [
       ["hero.title", 160],
-      ["nosotros.title", 160],
-      ["nosotros.body", 4000],
       ["contacto.texto", 4000],
       ["footer.texto", 4000],
       ["contact.instagram", 60],
@@ -239,7 +233,7 @@ describe("content · lectura de filas con fallback", () => {
       { key: "contact.whatsapp", value: "no-es-telefono" },
       { key: "hero.title", value: "a".repeat(161) },
       { key: "hero.slides", value: "roto" },
-      { key: "nosotros.body", value: null },
+      { key: "footer.texto", value: null },
     ]);
 
     const defaults = getDefaultContent();

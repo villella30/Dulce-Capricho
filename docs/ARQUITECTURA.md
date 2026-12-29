@@ -45,7 +45,7 @@ flowchart TB
     end
 
     subgraph Next["Next.js en Vercel"]
-        Pages["Páginas públicas<br/>/ · /catalogo · /personalizadas · /nosotros · /contacto"]
+        Pages["Páginas públicas<br/>/ · /catalogo · /personalizadas · /contacto"]
         Admin["Panel privado<br/>/admin/*"]
         Actions["Server Actions<br/>(Zod · contrato único)"]
         Authz["requireAdmin()<br/>helper de autorización"]
@@ -115,7 +115,6 @@ dulce-capricho/
 │   │   ├── page.tsx
 │   │   ├── catalogo/page.tsx
 │   │   ├── personalizadas/page.tsx
-│   │   ├── nosotros/page.tsx
 │   │   ├── contacto/page.tsx
 │   │   ├── carrito/page.tsx
 │   │   ├── admin/

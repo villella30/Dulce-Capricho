@@ -47,8 +47,6 @@ INSERT INTO public.site_content (key, value) VALUES
   ('contact.zona_envio', 'Lomas de Zamora'),
   ('hero.title', 'Un poquito de dulzura para cada momento'),
   ('hero.slides', '[{"url":"/products/tortaEspecial-01.jpeg","alt":"[PENDIENTE] Foto de ejemplo del carrusel"}]'),
-  ('nosotros.title', '[PENDIENTE] Nuestra historia'),
-  ('nosotros.body', '[PENDIENTE] Estamos terminando de escribir nuestra historia. Mientras tanto, mirá lo que hacemos en Instagram.'),
   ('contacto.texto', '[PENDIENTE] Estamos terminando de escribir este texto de presentación y atención. Por ahora, podés escribirnos por WhatsApp o Instagram.'),
   ('footer.texto', '[PENDIENTE] Texto de descripción del pie de página pendiente de confirmar.')
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;

@@ -15,6 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useCarrito } from "@/hooks/useCarrito";
 import { buildWhatsAppUrl, construirMensajeConsultaGeneral } from "@/lib/whatsapp";
 
 interface HeaderProps {
@@ -26,7 +27,6 @@ const NAV_ITEMS = [
   { href: "/", label: "Inicio" },
   { href: "/catalogo", label: "Catálogo" },
   { href: "/personalizadas", label: "Personalizadas" },
-  { href: "/nosotros", label: "Nosotros" },
   { href: "/contacto", label: "Contacto" },
 ] as const;
 
@@ -36,6 +36,14 @@ function estaActivo(pathname: string, href: string) {
 
 export function Header({ whatsapp, instagram }: HeaderProps) {
   const pathname = usePathname();
+  const { hidratado, totalUnidades } = useCarrito();
+  const badgeVisible = hidratado && totalUnidades > 0;
+  const badgeTexto = totalUnidades > 99 ? "99+" : String(totalUnidades);
+  const carritoLabel = hidratado
+    ? totalUnidades > 0
+      ? `Carrito, ${totalUnidades} ${totalUnidades === 1 ? "producto" : "productos"}`
+      : "Carrito, vacío"
+    : "Carrito";
   const whatsappUrl = buildWhatsAppUrl(
     whatsapp,
     construirMensajeConsultaGeneral(),
@@ -60,7 +68,7 @@ export function Header({ whatsapp, instagram }: HeaderProps) {
           />
           <span className="hidden leading-none sm:block">
             <span className="block font-heading text-[21px] font-semibold tracking-tight text-chocolate">Dulce Capricho</span>
-            <span className="mt-1 block font-heading text-xs italic text-chocolate/70">Pastelería artesanal</span>
+            <span className="mt-1 block font-heading text-xs italic text-chocolate/70">Tortas caseras</span>
           </span>
         </Link>
 
@@ -93,12 +101,21 @@ export function Header({ whatsapp, instagram }: HeaderProps) {
         <div className="flex items-center gap-1 sm:gap-3">
           <Link
             href="/carrito"
-            aria-label="Ver mi pedido"
+            aria-label={carritoLabel}
             aria-current={pathname === "/carrito" ? "page" : undefined}
             className="focus-marca inline-flex h-11 items-center gap-2 rounded-full border border-borde-control bg-blanco px-3.5 text-label text-chocolate"
           >
             <ShoppingBag aria-hidden="true" className="size-4" />
-            <span className="hidden sm:inline">Mi pedido</span>
+            <span className="hidden sm:inline">Carrito</span>
+            {badgeVisible && (
+              <span
+                key={totalUnidades}
+                aria-hidden="true"
+                className="carrito-badge-pulso inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-chocolate px-1 text-[11px] font-semibold leading-none text-crema tabular-nums"
+              >
+                {badgeTexto}
+              </span>
+            )}
           </Link>
           <Button
             asChild

@@ -26,9 +26,6 @@ export function Personalizadas({
     >
       <div className="contenedor grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-14">
         <div className="lg:col-span-5">
-          <span className="inline-flex rounded-full bg-rosa-pastel px-3.5 py-1.5 font-heading text-sm italic text-chocolate">
-            A medida para tu celebración
-          </span>
           <Heading
             id="personalizadas-titulo"
             className={
@@ -40,7 +37,7 @@ export function Personalizadas({
             Tortas personalizadas
           </Heading>
           <p className="mt-5 max-w-[32rem] text-lead text-tinta">
-            Para cumpleaños, celebraciones y eventos.
+            Para celebraciones y eventos.
           </p>
           <p className="mt-4 max-w-[34rem] text-body text-tinta">
             Elegí sabores y tamaños y armamos tu torta a medida. Hacé tu pedido

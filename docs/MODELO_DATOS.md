@@ -125,7 +125,6 @@ La lista definitiva vive en `src/lib/content.ts` (defaults + validación); la ta
 | `contact.zona_envio` | texto | `Lomas de Zamora` (confirmado) | 120 chars |
 | `hero.title` | texto | `Un poquito de dulzura para cada momento` | 160 chars |
 | `hero.slides` | JSON | `[{ "url": "...", "alt": "..." }]`; fallback a `public/hero/` placeholder `PENDIENTE` | array 1–10; `url` y `alt` ≤ 200 chars; JSON ≤ 8000 chars |
-| `nosotros.title` / `nosotros.body` | texto | placeholder marcado `PENDIENTE` | 160 / 4000 chars |
 | `contacto.texto` | texto | placeholder marcado `PENDIENTE` | 4000 chars |
 | `footer.texto` | texto | placeholder marcado `PENDIENTE` | 4000 chars |
 

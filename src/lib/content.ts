@@ -28,8 +28,6 @@ export const SITE_CONTENT_KEYS = [
   "contact.zona_envio",
   "hero.title",
   "hero.slides",
-  "nosotros.title",
-  "nosotros.body",
   "contacto.texto",
   "footer.texto",
 ] as const;
@@ -84,8 +82,6 @@ export const SITE_CONTENT_LIMITS = {
   heroSlidesJson: MAX_HERO_SLIDES_JSON_LENGTH,
   heroSlideUrl: MAX_HERO_SLIDE_URL_LENGTH,
   heroSlideAlt: MAX_HERO_SLIDE_ALT_LENGTH,
-  nosotrosTitle: 160,
-  nosotrosBody: 4_000,
   contactoTexto: 4_000,
   footerTexto: 4_000,
   valueMax: SITE_CONTENT_VALUE_MAX_LENGTH,
@@ -97,8 +93,6 @@ export const SITE_CONTENT_MAX_LENGTH_BY_KEY = {
   "contact.zona_envio": SITE_CONTENT_LIMITS.zonaEnvio,
   "hero.title": SITE_CONTENT_LIMITS.heroTitle,
   "hero.slides": SITE_CONTENT_LIMITS.heroSlidesJson,
-  "nosotros.title": SITE_CONTENT_LIMITS.nosotrosTitle,
-  "nosotros.body": SITE_CONTENT_LIMITS.nosotrosBody,
   "contacto.texto": SITE_CONTENT_LIMITS.contactoTexto,
   "footer.texto": SITE_CONTENT_LIMITS.footerTexto,
 } as const satisfies Record<SiteContentKey, number>;
@@ -118,8 +112,6 @@ export const SITE_CONTENT_DEFAULTS = {
   "contact.zona_envio": "Lomas de Zamora",
   "hero.title": "Un poquito de dulzura para cada momento",
   "hero.slides": DEFAULT_HERO_SLIDES_JSON,
-  "nosotros.title": `${PLACEHOLDER_MARKER} Nuestra historia`,
-  "nosotros.body": `${PLACEHOLDER_MARKER} Estamos terminando de escribir nuestra historia. Mientras tanto, mirá lo que hacemos en Instagram.`,
   "contacto.texto": `${PLACEHOLDER_MARKER} Estamos terminando de escribir este texto de presentación y atención. Por ahora, podés escribirnos por WhatsApp o Instagram.`,
   "footer.texto": `${PLACEHOLDER_MARKER} Texto de descripción del pie de página pendiente de confirmar.`,
 } as const satisfies Record<SiteContentKey, string>;
@@ -189,24 +181,6 @@ export const SITE_CONTENT_DEFINITIONS: Record<
     multilinea: false,
     placeholder: true,
   },
-  "nosotros.title": {
-    key: "nosotros.title",
-    tipo: "text",
-    etiqueta: "Título de Nosotros",
-    maxLength: SITE_CONTENT_MAX_LENGTH_BY_KEY["nosotros.title"],
-    defaultValue: SITE_CONTENT_DEFAULTS["nosotros.title"],
-    multilinea: false,
-    placeholder: true,
-  },
-  "nosotros.body": {
-    key: "nosotros.body",
-    tipo: "text",
-    etiqueta: "Texto de Nosotros",
-    maxLength: SITE_CONTENT_MAX_LENGTH_BY_KEY["nosotros.body"],
-    defaultValue: SITE_CONTENT_DEFAULTS["nosotros.body"],
-    multilinea: true,
-    placeholder: true,
-  },
   "contacto.texto": {
     key: "contacto.texto",
     tipo: "text",
@@ -237,8 +211,6 @@ export interface SiteContent {
   "contact.zona_envio": string;
   "hero.title": string;
   "hero.slides": HeroSlide[];
-  "nosotros.title": string;
-  "nosotros.body": string;
   "contacto.texto": string;
   "footer.texto": string;
 }
@@ -417,8 +389,6 @@ function construirContenido(
     "contact.zona_envio": raw["contact.zona_envio"],
     "hero.title": raw["hero.title"],
     "hero.slides": slides,
-    "nosotros.title": raw["nosotros.title"],
-    "nosotros.body": raw["nosotros.body"],
     "contacto.texto": raw["contacto.texto"],
     "footer.texto": raw["footer.texto"],
   };

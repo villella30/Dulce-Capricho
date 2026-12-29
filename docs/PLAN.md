@@ -146,19 +146,19 @@
 
 ## Fase 5 — Sitio público (orden fijo de secciones)
 
-### [ ] 5.1 Header
+### [x] 5.1 Header
 - **Objetivo:** logo (`public/brand/LogoDC.jpeg` sin deformar), nav (Inicio, Catálogo, Personalizadas, Nosotros, Contacto), acceso a WhatsApp, mobile responsive con menú accesible.
 - **Archivos:** `src/components/layout/Header.tsx`, `src/app/layout.tsx`.
 - **Depende de:** 3.2, 3.4
 - **Criterio:** nav navega a todas las rutas; teclado y foco visibles; responsive verificado en 3 tamaños; WhatsApp armado con `lib/whatsapp.ts`.
 
-### [ ] 5.2 Hero
+### [x] 5.2 Hero
 - **Objetivo:** texto fijo ("Un poquito de dulzura para cada momento") + carrusel fade con controles manuales accesibles, indicadores, pausa ante interacción, autoplay moderado, `prefers-reduced-motion`; CTAs "Descubrí nuestras tortas" / "Hacé tu pedido".
 - **Archivos:** `src/components/home/Hero.tsx`, `src/components/home/Carousel.tsx`.
 - **Depende de:** 3.4, 4.5, 4.6, 5.1
 - **Criterio:** carrusel funciona con mouse y teclado y pausa con reduced-motion; LCP del primer slide con prioridad; slides y título leídos de `site_content` con fallback a `lib/content.ts` (placeholder `PENDIENTE`); los CTAs apuntan a `/catalogo` y `/carrito` (rutas creadas en 5.3 y 6.2, documentado como conocido).
 
-### [ ] 5.3 Catálogo → **Hito M2**
+### [x] 5.3 Catálogo → **Hito M2**
 - **Objetivo:** `/catalogo` con grilla responsive, filtros por categoría (client-side sobre datos ya cargados), tarjeta con foto/nombre/descripción/precio ("consultar" si `NULL`)/disponibilidad (`availability`); lectura SSG+ISR con `public.ts` (sin cookies) y revalidación desde el panel.
 - **Archivos:** `src/app/catalogo/page.tsx`, `src/components/catalogo/*`.
 - **Depende de:** 3.4, 4.5, 4.6, 4.7a, 5.2
@@ -175,6 +175,7 @@
 - **Archivos:** `src/app/nosotros/page.tsx`.
 - **Depende de:** 4.6, 5.4
 - **Criterio:** sin datos duros en componentes; cambiar un valor en `site_content` cambia la página tras revalidar.
+- **Resultado (ejecutado):** sección y página eliminadas por decisión del usuario (2026-12-29): sin ruta `/nosotros`, sin enlaces en Header/Footer/sitemap, sin claves `nosotros.title`/`nosotros.body` en `site_content` ni seed/tests.
 
 ### [x] 5.6 Contacto
 - **Objetivo:** WhatsApp + Instagram + zona de envío (`contact.zona_envio`, hoy `Lomas de Zamora` confirmada), todo leído de `site_content`. Sin dirección ni horarios inventados.
@@ -196,11 +197,16 @@
 
 ## Fase 6 — Pedidos (E2E comercial)
 
-### [ ] 6.1 Carrito
+### [x] 6.1 Carrito
 - **Objetivo:** `CarritoProvider` (Context + localStorage), `useCarrito`, botón "Agregar al carrito" en el catálogo, contador en el header, `idempotencyKey` UUID persistida con el carrito y tope de 20 líneas.
 - **Archivos:** `src/components/pedido/CarritoProvider.tsx`, `src/hooks/useCarrito.ts`.
 - **Depende de:** 5.3
 - **Criterio:** el carrito persiste tras recargar (test unitario del storage + verificación manual); la key se mantiene ante recarga y se renueva al vaciar el carrito.
+- **Resultado (ejecutado):**
+  - Dominio puro en `src/lib/carrito.ts`: estado `{ items, idempotencyKey }`, storage versionado `dulce-capricho.carrito.v1`, lectura con saneamiento (JSON roto, ítems inválidos, duplicados, cantidades 1–999, tope 20 líneas), UUID v4 con fallback, total `null` si algún precio es `null` y renovación de key al vaciar o quitar el último ítem. Fallback en memoria si `localStorage` no está disponible.
+  - `CarritoProvider` sobre `useSyncExternalStore` (sin parpadeo de hidratación), sincronización entre pestañas con evento `storage`; `useCarrito` con guarda fuera del provider.
+  - `ProductCard` conectado al carrito real; `CatalogGrid` anuncia éxito por `aria-live` y muestra el mensaje de límite de 20 líneas; header con badge de unidades (oculto antes de hidratar y en 0, tope visual “99+”, `aria-label` dinámico y pulso desactivado con `prefers-reduced-motion`).
+  - Validación: `npm run lint` OK, `npm run typecheck` OK, `npm test` 8 archivos / 105 tests en verde (incluye `tests/unit/carrito.test.ts`), `npm run build` OK. Playwright E2E bloqueado en este WSL por librerías faltantes (`libnspr4.so`, limitación conocida de 3.3), por lo que la verificación manual en navegador queda pendiente en un entorno con Chromium funcional.
 
 ### [ ] 6.2 Página /carrito
 - **Objetivo:** lista de ítems, cantidades (1–999), total (o "a confirmar" si algún precio es `NULL`), vaciar carrito.
@@ -283,10 +289,10 @@
 - **Criterio:** `pendiente → entregado` directo rechazado por la action (`CONFLICT`); `pendiente → confirmado → en_preparacion → entregado` funciona.
 
 ### [ ] 7.7a Editor de textos del sitio
-- **Objetivo:** editar `site_content` de Nosotros, Contacto y Footer con formularios tipados y Zod contra el registro de claves; `revalidatePath` de las páginas afectadas. Sin JSON crudo.
+- **Objetivo:** editar `site_content` de Contacto y Footer con formularios tipados y Zod contra el registro de claves; `revalidatePath` de las páginas afectadas. Sin JSON crudo.
 - **Archivos:** `src/actions/site-content.ts`, `src/app/admin/site-content/*`.
 - **Depende de:** 5.7, 7.1
-- **Criterio:** cambiar el texto de Nosotros desde el panel lo refleja la página pública sin deploy; clave desconocida o exceso de longitud → `VALIDATION_ERROR` inline.
+- **Criterio:** cambiar el texto de Contacto desde el panel lo refleja la página pública sin deploy; clave desconocida o exceso de longitud → `VALIDATION_ERROR` inline.
 
 ### [ ] 7.7b Editor de slides del hero
 - **Objetivo:** UI estructurada (lista de slides con `url`/`alt` + `UploaderImagen` al bucket `hero-images`, reordenar, agregar/quitar, 1–10 slides) que serializa al JSON de `hero.slides`; al guardar, borra del bucket los objetos `hero-images` que dejan de referenciarse en la lista; revalida `/`.

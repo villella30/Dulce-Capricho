@@ -51,7 +51,6 @@ test.describe("Home — smoke", () => {
       { nombre: "Inicio", ruta: "/" },
       { nombre: "Catálogo", ruta: "/catalogo" },
       { nombre: "Personalizadas", ruta: "/personalizadas" },
-      { nombre: "Nosotros", ruta: "/nosotros" },
       { nombre: "Contacto", ruta: "/contacto" },
     ];
 

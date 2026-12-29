@@ -55,7 +55,7 @@ export default async function CatalogoPage({
     <main id="contenido-principal" className="contenedor py-12 md:py-16 lg:py-20">
       <Reveal>
         <header className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
-          <p className="font-heading text-lg italic text-chocolate/75">Nuestra carta artesanal</p>
+          <p className="font-heading text-lg italic text-chocolate/75">Nuestro menú</p>
           <h1 className="mt-1 text-h1 text-texto-titulos">Catálogo</h1>
           <p className="mt-4 text-lead text-texto-cuerpo">
             Elegí tus favoritos y armá tu pedido. Los precios marcados como «a consultar» te los confirmamos por WhatsApp.
