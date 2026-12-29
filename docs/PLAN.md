@@ -244,11 +244,15 @@
   - Tests: sexto intento desde la misma IP devuelve `RATE_LIMITED` y no inserta fila; reintento idempotente devuelve el resumen del pedido original (datos persistidos, no los del reintento); resumen con 20 ítems y notas largas respeta `MAX_LENGTH` y termina en elipsis. Se limpian `orders`, `rate_limits` y fixtures de prueba.
   - Validación: `npm run lint` OK, `npm run typecheck` OK, `npm test` 10 archivos / 114 tests en verde, `npm run build` OK.
 
-### [ ] 6.3c Tests de la action de pedidos
+### [x] 6.3c Tests de la action de pedidos
 - **Objetivo:** tests unitarios (Zod, límites, teléfono, honeypot) e integración (idempotencia, rate limit, errores controlados en español).
 - **Archivos:** `tests/unit/pedido.test.ts`, `tests/integration/crear-pedido.test.ts`.
 - **Depende de:** 6.3b, 4.8
 - **Criterio:** `npm test` verde.
+- **Resultado (ejecutado):**
+  - Unitarios (`tests/unit/pedido.test.ts`): schema Zod válido/inválido (1–20 líneas, duplicados, cantidades 1–999 enteras, nombre, teléfono normalizado en variantes argentinas, email opcional/límite, fecha real y estrictamente futura en Argentina, fulfillment, observaciones ≤1000, `idempotencyKey` UUID v4), formato de `details` en español, honeypot, extracción de IP y fallbacks, HMAC-SHA256 con salt, mapeo de errores RPC (`NOT_FOUND`, `CONFLICT`, `VALIDATION_ERROR`, `INTERNAL_ERROR`), parseo defensivo de la respuesta RPC y resumen WhatsApp (datos, total a confirmar, truncado a `MAX_LENGTH`).
+  - Integración (`tests/integration/crear-pedido.test.ts`): snapshot de precios/nombres desde BD, teléfono normalizado, `ip_hash` persistido de 64 hex sin IP en claro, idempotencia con resumen del pedido original, honeypot genérico sin fila ni revalidación, `CONFLICT` por producto no disponible, `NOT_FOUND` por inexistente/inactivo, `VALIDATION_ERROR` con detalles y sin consumir rate limit, `RATE_LIMITED` al 6.º intento sin insertar fila, `INTERNAL_ERROR` controlado si falta `IP_HASH_SALT`, y `revalidatePath('/admin')` en éxito. Fixtures y filas de `orders`/`rate_limits` con cleanup.
+  - Validación final: `npm run lint` OK, `npm run typecheck` OK, `npm test` 10 archivos / 136 tests en verde, `npm run build` OK. E2E Playwright sigue pendiente por `libnspr4.so` en este WSL (no aplica al alcance de 6.3c).
 
 ### [ ] 6.4 Formulario + resumen WhatsApp → **Hito M3**
 - **Objetivo:** datos del cliente, fecha deseada, fulfilment (envío/retiro, opcional), observaciones, aviso de privacidad breve (qué datos se guardan y para qué); al enviar: redirigir a `wa.me` con resumen URL-encoded; pedido queda `pendiente` y el copy aclara que abrir WhatsApp **no** confirma.

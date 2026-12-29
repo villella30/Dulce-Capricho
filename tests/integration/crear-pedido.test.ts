@@ -47,6 +47,8 @@ describe("crearPedido (action)", () => {
   let categoryId = "";
   let productPrecioId = "";
   let productConsultarId = "";
+  let productNoDisponibleId = "";
+  let productInactivoId = "";
   const envPrevio = new Map<EnvKey, string | undefined>();
   const idempotencyKeys: string[] = [];
   const ipHashes = new Set<string>();
@@ -102,15 +104,35 @@ describe("crearPedido (action)", () => {
           availability: "a_pedido",
           is_active: true,
         },
+        {
+          category_id: categoryId,
+          name: "Torta fixture 6.3a no disponible",
+          slug: `fixture-6-3a-no-disponible-${sufijo}`,
+          price: 10000,
+          availability: "no_disponible",
+          is_active: true,
+        },
+        {
+          category_id: categoryId,
+          name: "Torta fixture 6.3a inactiva",
+          slug: `fixture-6-3a-inactiva-${sufijo}`,
+          price: 10000,
+          availability: "disponible",
+          is_active: false,
+        },
       ])
       .select("id,name");
     expect(productosError).toBeNull();
-    if (!productos || productos.length !== 2) {
+    if (!productos || productos.length !== 4) {
       throw new Error("No se pudieron crear los productos de prueba.");
     }
 
     productPrecioId = productos.find((p) => p.name.includes("precio"))!.id;
     productConsultarId = productos.find((p) => p.name.includes("consultar"))!.id;
+    productNoDisponibleId = productos.find((p) =>
+      p.name.includes("no disponible"),
+    )!.id;
+    productInactivoId = productos.find((p) => p.name.includes("inactiva"))!.id;
   });
 
   beforeEach(() => {
@@ -126,11 +148,14 @@ describe("crearPedido (action)", () => {
       if (ipHashes.size > 0) {
         await service.from("rate_limits").delete().in("ip_hash", [...ipHashes]);
       }
-      if (productPrecioId || productConsultarId) {
-        await service
-          .from("products")
-          .delete()
-          .in("id", [productPrecioId, productConsultarId]);
+      const productIds = [
+        productPrecioId,
+        productConsultarId,
+        productNoDisponibleId,
+        productInactivoId,
+      ].filter(Boolean);
+      if (productIds.length > 0) {
+        await service.from("products").delete().in("id", productIds);
       }
       if (categoryId) {
         await service.from("categories").delete().eq("id", categoryId);
@@ -321,5 +346,125 @@ describe("crearPedido (action)", () => {
       .eq("idempotency_key", payload.idempotencyKey);
     expect(count).toBe(0);
     expect(nextMocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("devuelve CONFLICT cuando el producto no está disponible", async () => {
+    const payload = crearPayload();
+    payload.items = [{ productoId: productNoDisponibleId, cantidad: 1 }];
+
+    const resultado = await crearPedido(payload);
+
+    expect(resultado.ok).toBe(false);
+    if (resultado.ok) return;
+    expect(resultado.error).toEqual({
+      code: "CONFLICT",
+      message:
+        "Uno de los productos de tu pedido ya no está disponible. Revisá tu carrito.",
+    });
+    expect(nextMocks.revalidatePath).not.toHaveBeenCalled();
+
+    const { count } = await service
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("idempotency_key", payload.idempotencyKey);
+    expect(count).toBe(0);
+  });
+
+  it("devuelve NOT_FOUND para producto inexistente o inactivo", async () => {
+    const inexistente = crearPayload();
+    inexistente.items = [{ productoId: crypto.randomUUID(), cantidad: 1 }];
+
+    const primero = await crearPedido(inexistente);
+    expect(primero.ok).toBe(false);
+    if (!primero.ok) {
+      expect(primero.error).toEqual({
+        code: "NOT_FOUND",
+        message:
+          "Uno de los productos de tu pedido ya no existe o fue dado de baja. Revisá tu carrito.",
+      });
+    }
+
+    const inactivo = crearPayload();
+    inactivo.items = [{ productoId: productInactivoId, cantidad: 1 }];
+    const segundo = await crearPedido(inactivo);
+    expect(segundo.ok).toBe(false);
+    if (!segundo.ok) {
+      expect(segundo.error.code).toBe("NOT_FOUND");
+    }
+
+    const { count } = await service
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .in("idempotency_key", [
+        inexistente.idempotencyKey,
+        inactivo.idempotencyKey,
+      ]);
+    expect(count).toBe(0);
+    expect(nextMocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("devuelve VALIDATION_ERROR con detalles en español y no consume rate limit", async () => {
+    const payload = crearPayload();
+    payload.cliente.telefono = "abc";
+    payload.fechaDeseada = "2000-01-01";
+    payload.items = [];
+
+    const resultado = await crearPedido(payload);
+
+    expect(resultado.ok).toBe(false);
+    if (resultado.ok) return;
+    expect(resultado.error.code).toBe("VALIDATION_ERROR");
+    expect(resultado.error.message).toBe("Revisá los datos del pedido.");
+    expect(resultado.error.details).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ campo: "items" }),
+        expect.objectContaining({
+          campo: "cliente.telefono",
+          motivo: "Ingresá un teléfono válido (con o sin código de área).",
+        }),
+        expect.objectContaining({
+          campo: "fechaDeseada",
+          motivo: "Elegí una fecha futura.",
+        }),
+      ]),
+    );
+
+    const hashActual = [...ipHashes].at(-1);
+    const { count } = await service
+      .from("rate_limits")
+      .select("ip_hash", { count: "exact", head: true })
+      .eq("ip_hash", hashActual ?? "");
+    expect(count).toBe(0);
+    expect(nextMocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("devuelve INTERNAL_ERROR controlado si falta IP_HASH_SALT", async () => {
+    const saltPrevio = process.env.IP_HASH_SALT;
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    delete process.env.IP_HASH_SALT;
+
+    try {
+      const payload = crearPayload();
+      const resultado = await crearPedido(payload);
+
+      expect(resultado.ok).toBe(false);
+      if (!resultado.ok) {
+        expect(resultado.error).toEqual({
+          code: "INTERNAL_ERROR",
+          message:
+            "No pudimos registrar tu pedido. Probá de nuevo en unos minutos.",
+        });
+      }
+      expect(errorSpy).toHaveBeenCalled();
+
+      const { count } = await service
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("idempotency_key", payload.idempotencyKey);
+      expect(count).toBe(0);
+    } finally {
+      process.env.IP_HASH_SALT = saltPrevio;
+      errorSpy.mockRestore();
+    }
   });
 });
