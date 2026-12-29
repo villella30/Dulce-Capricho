@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { DM_Sans, Fraunces } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { SITE_CONTENT_DEFAULTS } from "@/lib/content";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           instagram={content["contact.instagram"]}
         />
         <div className="flex-1">{children}</div>
+        <WhatsAppFloat whatsapp={content["contact.whatsapp"]} />
         <Footer
           whatsapp={content["contact.whatsapp"]}
           instagram={content["contact.instagram"]}
