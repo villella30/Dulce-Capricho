@@ -7,6 +7,7 @@ import { MessageCircle, CakeSlice } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CategoryFilters } from "@/components/catalogo/CategoryFilters";
 import { ProductCard, type CatalogProduct } from "@/components/catalogo/ProductCard";
+import { Reveal } from "@/components/ui/Reveal";
 import { buildWhatsAppUrl, construirMensajeConsultaGeneral } from "@/lib/whatsapp";
 
 interface Category {
@@ -140,19 +141,24 @@ export function CatalogGrid({
         </div>
       ) : (
         <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
-          {visibleProducts.map((product) => (
-            <ProductCard
+          {visibleProducts.map((product, index) => (
+            <Reveal
               key={product.id}
-              product={product}
-              whatsapp={whatsapp}
-              categoryName={
-                categories.find((category) => category.id === product.category_id)
-                  ?.name
-              }
-              onAdded={(name) =>
-                setAnnouncement(`Agregaste 1 unidad de ${name} al carrito.`)
-              }
-            />
+              delay={Math.min(index * 60, 240)}
+              className="h-full"
+            >
+              <ProductCard
+                product={product}
+                whatsapp={whatsapp}
+                categoryName={
+                  categories.find((category) => category.id === product.category_id)
+                    ?.name
+                }
+                onAdded={(name) =>
+                  setAnnouncement(`Agregaste 1 unidad de ${name} al carrito.`)
+                }
+              />
+            </Reveal>
           ))}
         </div>
       )}

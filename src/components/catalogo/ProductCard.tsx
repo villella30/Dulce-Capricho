@@ -74,7 +74,7 @@ export function ProductCard({
   return (
     <article
       aria-labelledby={`producto-${product.id}`}
-      className="group flex min-w-0 flex-col rounded-[18px] border border-borde-sutil bg-blanco p-3 pb-5"
+      className="group flex h-full min-w-0 flex-col rounded-[18px] border border-borde-sutil bg-blanco p-3 pb-5"
     >
       <div className="card-img-wrap relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[12px] bg-rosa-pastel">
         {product.image_url ? (
@@ -86,7 +86,7 @@ export function ProductCard({
             width={800}
             height={1000}
             sizes="(max-width: 639px) 36vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
-            className="h-full w-full object-cover transition-transform duration-200 ease-marca group-hover:scale-[1.02]"
+            className="h-full w-full object-cover transition-transform duration-700 ease-marca group-hover:scale-[1.045]"
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">

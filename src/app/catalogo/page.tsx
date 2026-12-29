@@ -4,6 +4,7 @@ import { CatalogGrid } from "@/components/catalogo/CatalogGrid";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getDefaultContent } from "@/lib/content";
 import type { CatalogProduct } from "@/components/catalogo/ProductCard";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Catálogo",
@@ -52,21 +53,25 @@ export default async function CatalogoPage({
 
   return (
     <main id="contenido-principal" className="contenedor py-12 md:py-16 lg:py-20">
-      <header className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
-        <p className="font-heading text-lg italic text-chocolate/75">Nuestra carta artesanal</p>
-        <h1 className="mt-1 text-h1 text-texto-titulos">Catálogo</h1>
-        <p className="mt-4 text-lead text-texto-cuerpo">
-          Elegí tus favoritos y armá tu pedido. Los precios marcados como «a consultar» te los confirmamos por WhatsApp.
-        </p>
-      </header>
+      <Reveal>
+        <header className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
+          <p className="font-heading text-lg italic text-chocolate/75">Nuestra carta artesanal</p>
+          <h1 className="mt-1 text-h1 text-texto-titulos">Catálogo</h1>
+          <p className="mt-4 text-lead text-texto-cuerpo">
+            Elegí tus favoritos y armá tu pedido. Los precios marcados como «a consultar» te los confirmamos por WhatsApp.
+          </p>
+        </header>
+      </Reveal>
 
-      <CatalogGrid
-        categories={categories}
-        products={products}
-        whatsapp={content["contact.whatsapp"]}
-        initialCategory={initialCategory}
-        invalidCategory={invalidCategory}
-      />
+      <Reveal delay={80}>
+        <CatalogGrid
+          categories={categories}
+          products={products}
+          whatsapp={content["contact.whatsapp"]}
+          initialCategory={initialCategory}
+          invalidCategory={invalidCategory}
+        />
+      </Reveal>
     </main>
   );
 }
